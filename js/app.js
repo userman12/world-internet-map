@@ -41,7 +41,10 @@ const SCALES={net:rampFor(100),mobile:rampFor(150),bband:rampFor(50),
   shut:rampLog(1,900,SHUT_STOPS),
   fotn:rampFor(100),
   ixp:rampLog(1,220,PCT_STOPS),
-  ipv6:rampFor(100)};
+  ipv6:rampFor(100),
+  // derived: adoption momentum (points/yr gained), leapfrog ratio (mobile per broadband)
+  mom:rampFor(12),
+  lfr:rampLog(1,80,PCT_STOPS)};
 // magnitude layers: label + legend end labels + tooltip row + value format
 const fmt1=v=>Math.round(v*10)/10;
 const LAYERS={
@@ -59,7 +62,11 @@ const LAYERS={
     fmt:v=>Math.round(v)+" /100",none:"Not assessed"},
   ixp:{lt:"Internet exchange points",lo:"1",hi:"200+",row:"Internet exchanges",
     fmt:v=>Math.round(v),none:"No listed exchange"},
-  ipv6:{lt:"Native IPv6 adoption",lo:"0%",hi:"100%",row:"IPv6 traffic",fmt:v=>fmt1(v)+"%"}
+  ipv6:{lt:"Native IPv6 adoption",lo:"0%",hi:"100%",row:"IPv6 traffic",fmt:v=>fmt1(v)+"%"},
+  mom:{lt:"Adoption momentum this year",lo:"0 · stalled",hi:"12+ pts · surging",row:"Gained this year",
+    fmt:v=>"+"+fmt1(v)+" pts",zero:"+0 pts",none:"No prior year",grad:PCT_STOPS},
+  lfr:{lt:"Mobile-to-broadband ratio",lo:"1× · wired too",hi:"80×+ · phone-only",row:"Mobile vs wired",
+    fmt:v=>fmt1(v)+"×",none:"No mobile data",grad:PCT_STOPS}
 };
 // country-panel line colours (validated categorical trio on the panel surface)
 const LC={net:"#109184",mobile:"#b8842c",bband:"#6f83e6"};
@@ -103,6 +110,13 @@ function valueAt(iso,yr){const d=DATA[iso];if(!d||yr<d.sy)return null;
   return d.v[Math.min(yr,END)-d.sy];}
 function metValueAt(kind,iso,yr){
   if(kind==="net"||kind==="speed")return valueAt(iso,yr);
+  // derived metrics — computed on the fly from the series already loaded, no data file
+  if(kind==="mom"){ // adoption momentum: % points of "online" gained in that year
+    const a=valueAt(iso,yr),b=valueAt(iso,yr-1);
+    return (a==null||b==null)?null:Math.max(0,a-b);}
+  if(kind==="lfr"){ // leapfrog ratio: mobile subs per fixed-broadband sub (phone-vs-wire)
+    const m=metValueAt("mobile",iso,yr),b=metValueAt("bband",iso,yr);
+    return m==null?null:m/Math.max(b??0,0.8);}
   const s=MET[kind]&&MET[kind][iso];if(!s||yr<s.sy)return null;
   return s.v[Math.min(yr,END)-s.sy];}
 
@@ -398,8 +412,12 @@ const AXES={
     get:(iso,yr)=>metValueAt("ixp",iso,yr),fmt:v=>Math.round(v)},
   ipv6:{lbl:"Native IPv6 adoption",short:"IPv6 %",log:false,
     get:(iso,yr)=>metValueAt("ipv6",iso,yr),fmt:v=>fmt1(v)+"%"},
+  mom:{lbl:"Adoption momentum (points/yr)",short:"Momentum",log:false,
+    get:(iso,yr)=>metValueAt("mom",iso,yr),fmt:v=>"+"+fmt1(v)+" pts"},
+  lfr:{lbl:"Mobile-to-broadband ratio",short:"Leapfrog ×",log:true,
+    get:(iso,yr)=>metValueAt("lfr",iso,yr),fmt:v=>fmt1(v)+"×"},
 };
-const AXIS_ORDER=["gdp","net","speed","mobile","bband","price","mbps","gender","shut","fotn","ixp","ipv6"];
+const AXIS_ORDER=["gdp","net","speed","mobile","bband","price","mbps","gender","shut","fotn","ixp","ipv6","mom","lfr"];
 const HI_COLOR={fast:"#17b8a6",slow:"#e8582c",leap:"#e6b34a",never:"#9aa4b2"};
 // World Bank's 7 regions, fixed alphabetical order, validated categorical palette
 // (dark surface #0e1116, worst all-pairs CVD ΔE 10.3 — floor band, legal with the
@@ -1025,7 +1043,9 @@ d3.selectAll("#layerseg button").on("click",function(){
     shut:"Source: Access Now #KeepItOn STOP (2016–2024)<br/>Fixed borders · cumulative recorded shutdowns",
     fotn:"Source: Freedom House, Freedom on the Net (2025)<br/>Fixed borders · 72 countries assessed",
     ixp:"Source: PeeringDB (2026)<br/>Fixed borders · active internet exchanges per country",
-    ipv6:"Source: Google (2026)<br/>Fixed borders · native IPv6 traffic, current snapshot"};
+    ipv6:"Source: Google (2026)<br/>Fixed borders · native IPv6 traffic, current snapshot",
+    mom:"Derived from OWID/ITU % online<br/>Fixed borders · points gained in the shown year",
+    lfr:"Derived from ITU mobile & fixed-broadband subs<br/>Fixed borders · mobile subs per wired sub"};
   d3.select(".foot").html(FOOT[layer]||
     "Source: OWID/ITU · World Bank (2025)<br/>Fixed borders · latest value where series ends");
   buildLabels();buildRank();redraw();paint(true);updateTlPos();

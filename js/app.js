@@ -1006,18 +1006,39 @@ function onGlobeSphere(ev){
 }
 const drag=d3.drag()
   .filter(ev=>!ev.button&&onGlobeSphere(ev))
-  .on("start",()=>{if(view!=="globe")return;dragging=true;autorotate=false;svg.classed("grab",true);})
-  .on("drag",(ev)=>{if(view!=="globe")return;const r=projGlobe.rotate(),k=.26/zoomK;
+  .on("start",()=>{if(view!=="globe")return;dragging=true;autorotate=false;svg.classed("grab",true);
+     if(storySpring){storySpring.stop();storySpring=null;}})
+  .on("drag",(ev)=>{if(view!=="globe")return;const r=projGlobe.rotate();
+     if(storyOn){
+       // story mode: only a gentle, clamped nudge around the framed country
+       const k=.12/zoomK,f=storyFocusRot||r;
+       const lon=clampDelta(r[0]+ev.dx*k,f[0],ST_ROT_LIMIT);
+       const lat=clampDelta(Math.max(-89,Math.min(89,r[1]-ev.dy*k)),f[1],ST_ROT_LIMIT);
+       projGlobe.rotate([lon,lat]);redraw();return;
+     }
+     const k=.26/zoomK;
      let ph=Math.max(-89,Math.min(89,r[1]-ev.dy*k));projGlobe.rotate([r[0]+ev.dx*k,ph]);redraw();})
   .on("end",()=>{dragging=false;svg.classed("grab",false);
+     if(storyOn){springToFocus();return;}
      if(view==="globe"&&spinOn){autorotate=true;startSpin();}});
 svg.call(drag);
+// keep an angle within ±lim degrees of a centre, across the 360° wrap
+function clampDelta(v,c,lim){let d=((v-c+540)%360)-180;d=Math.max(-lim,Math.min(lim,d));return c+d;}
+// ease the globe back to the framed country after a story-mode nudge
+function springToFocus(){
+  if(!storyOn||!storyFocusRot)return;
+  const r0=projGlobe.rotate(),r1=storyFocusRot,i=d3.interpolate(r0,r1);
+  if(storySpring)storySpring.stop();
+  storySpring=d3.timer((t)=>{const u=Math.min(1,t/520);projGlobe.rotate(i(d3.easeCubicOut(u)));redraw();
+    if(u>=1){storySpring.stop();storySpring=null;}});
+}
 
 /* ── zoom: wheel/pinch always; drag-to-pan only on the flat map so the
    globe's own rotate-drag keeps the pointer ─────────────────────── */
 let zoomK=1;
 const zoomBeh=d3.zoom().scaleExtent([1,8])
   .filter((ev)=>{
+    if(storyOn)return false;              // story mode keeps its framed zoom locked
     if(ev.type==="wheel")return true;
     if(ev.button)return false;
     if(ev.type==="touchstart")return ev.touches.length>1||view==="flat";
@@ -1211,6 +1232,8 @@ addEventListener("keydown",ev=>{
    milestones as captions. built on the existing globe + valueAt + EVENTS
    machinery — no new data.                                             */
 let storyOn=false,storyIso=null,storyYear=START,storyTimer=null,storyLastCap="",storyPaused=false;
+let storyFocusRot=null,storySpring=null;   // focus rotation + spring-back timer
+const ST_ROT_LIMIT=14;                      // max degrees the reader may nudge the globe
 let stPrevView="globe",stPrevSpin=false,projAnim=null,stIconTimer=null;
 // framing: horizon = whole globe low on screen; focus = zoomed onto the chosen country
 const ST_HZ_S=0.72,ST_HZ_Y=1.16;
@@ -1325,6 +1348,7 @@ function hideStoryIcon(){
 function exitStory(){
   if(!storyOn)return;
   storyOn=false;clearTimeout(storyTimer);storyIso=null;hideStoryIcon();
+  storyFocusRot=null;if(storySpring){storySpring.stop();storySpring=null;}
   if(projAnim){projAnim.stop();projAnim=null;}
   app.classed("storymode",false);
   STORY_SEC.setAttribute("aria-hidden","true");
@@ -1407,6 +1431,7 @@ function chooseStory(iso){
   const ll=labelPt(iso);                   // [lon,lat] centroid → zoom in and centre it
   hideStoryIcon();
   const fv=stFocusView();
+  storyFocusRot=[-ll[0],-ll[1]];           // remember the framing so drag can spring back
   tweenProj(fv.s,fv.tr,[-ll[0],-ll[1]],1100,()=>startStoryPlay());
 }
 function startStoryPlay(){
@@ -1432,10 +1457,15 @@ function storyCaption(iso,y){
 // prepend a milestone into the dossier feed, keeping the list short
 function pushFeed(ev){
   const feed=document.getElementById("dosfeed");
+  // if the reader has scrolled down to browse past events, don't yank them
+  // back to the top — only auto-follow when they're already at the top
+  const atTop=feed.scrollTop<=8;
+  const h0=feed.scrollHeight;
   feed.insertAdjacentHTML("afterbegin",
     `<div class="dosrow"><span class="de">${storyIcon(ev)}</span><div class="dm">`+
     `<div class="dt">${ev.y}</div><h5>${ev.t}</h5><p>${ev.d}</p></div></div>`);
-  feed.scrollTop=0;                        // keep the freshly-added card in view
+  if(atTop){feed.scrollTop=0;}                 // keep the freshly-added card in view
+  else{feed.scrollTop+=feed.scrollHeight-h0;}  // compensate so the view stays put
   while(feed.children.length>16)feed.removeChild(feed.lastChild);
 }
 function storyTick(){

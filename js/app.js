@@ -93,7 +93,8 @@ const viewport=svg.append("g").attr("class","viewport");
 const sphere=viewport.append("path").attr("class","sphere").datum({type:"Sphere"});
 const gGrat=viewport.append("path").attr("class","graticule");
 const gGeo=viewport.append("g"),gCab=viewport.append("g").attr("id","cablelayer"),
-  gDot=viewport.append("g"),gLbl=viewport.append("g"),gFx=viewport.append("g");
+  gDot=viewport.append("g"),gLbl=viewport.append("g"),gFx=viewport.append("g"),
+  gCity=viewport.append("g").attr("id","storycities");
 let cablesOn=false;const cableTimers=new Map();
 // Compare mode: a small selected set of countries whose metric curves are
 // overlaid. Distinct from the Explore "highlight" sets. Max 4.
@@ -194,6 +195,7 @@ function redraw(){
     const ll=d3.select(this).datum();const p=proj(ll);const on=onFront(ll)&&p;
     d3.select(this).attr("cx",on?p[0]:-9999).attr("cy",on?p[1]:-9999);
   });
+  if(storyOn)positionStoryCities();
 }
 function styleGeo(sel,tf){
   if(!hiActive()){sel.attr("stroke","#0e1116").attr("stroke-width",.4).attr("opacity",1);return;}
@@ -1234,6 +1236,40 @@ addEventListener("keydown",ev=>{
 let storyOn=false,storyIso=null,storyYear=START,storyTimer=null,storyLastCap="",storyPaused=false;
 let storyFocusRot=null,storySpring=null;   // focus rotation + spring-back timer
 const ST_ROT_LIMIT=14;                      // max degrees the reader may nudge the globe
+let storyCities=[];                         // city pins that persist for the rest of the run
+// drop a city marker that stays on the globe until the story ends
+function addStoryCity(name,at){
+  if(!name||!at||storyCities.some(c=>c.name===name))return;
+  storyCities.push({name,at});positionStoryCities();
+}
+function clearStoryCities(){storyCities=[];if(gCity)gCity.selectAll("*").remove();}
+// place / update the persistent city pins on every redraw so they ride the globe
+function positionStoryCities(){
+  if(!gCity)return;
+  const g=gCity.selectAll("g.stcity").data(storyCities,d=>d.name);
+  g.exit().remove();
+  const en=g.enter().append("g").attr("class","stcity");
+  en.append("circle").attr("class","stcity-halo").attr("r",7);
+  en.append("circle").attr("class","stcity-dot").attr("r",3);
+  en.append("text").attr("class","stcity-lbl").attr("x",8).attr("y",4).text(d=>d.name);
+  // position each pin, collecting the visible ones so labels can be de-cluttered
+  const vis=[];
+  gCity.selectAll("g.stcity").each(function(d){
+    const p=proj(d.at),on=onFront(d.at)&&p;
+    const g=d3.select(this);
+    g.attr("transform",on?`translate(${p[0]},${p[1]})`:null).attr("display",on?null:"none");
+    if(on)vis.push({node:this,x:p[0],y:p[1]});
+  });
+  // fan overlapping labels downward so clustered cities stay readable
+  vis.sort((a,b)=>a.y-b.y);
+  let lastY=-1e9;
+  for(const v of vis){
+    let dy=4;                                   // default text baseline offset
+    if(v.y+dy-lastY<15)dy=lastY-v.y+15;         // stack below the previous label
+    lastY=v.y+dy;
+    d3.select(v.node).select("text.stcity-lbl").attr("y",dy);
+  }
+}
 let stPrevView="globe",stPrevSpin=false,projAnim=null,stIconTimer=null;
 // framing: horizon = whole globe low on screen; focus = zoomed onto the chosen country
 const ST_HZ_S=0.72,ST_HZ_Y=1.16;
@@ -1349,6 +1385,7 @@ function exitStory(){
   if(!storyOn)return;
   storyOn=false;clearTimeout(storyTimer);storyIso=null;hideStoryIcon();
   storyFocusRot=null;if(storySpring){storySpring.stop();storySpring=null;}
+  clearStoryCities();
   if(projAnim){projAnim.stop();projAnim=null;}
   app.classed("storymode",false);
   STORY_SEC.setAttribute("aria-hidden","true");
@@ -1438,6 +1475,7 @@ function startStoryPlay(){
   storyYear=START;storyLastCap="";storyPaused=false;
   const pb=document.getElementById("sppause");pb.textContent="❚❚ Pause";pb.disabled=false;
   document.getElementById("dosfeed").innerHTML="";
+  clearStoryCities();
   storyTick();
 }
 // pause / resume the year-by-year playback (button or spacebar)
@@ -1479,7 +1517,8 @@ function storyTick(){
   updateDossierChart(iso,y,pct);
   const ev=storyCaption(iso,y);
   if(ev){storyLastCap=`<b>${ev.t}.</b> ${ev.d}`;
-    pushFeed(ev);pulseCountries([iso]);showStoryIcon(ev,iso);}
+    pushFeed(ev);pulseCountries([iso]);showStoryIcon(ev,iso);
+    if(ev.city&&ev.at)addStoryCity(ev.city,ev.at);}
   storyYear++;
   storyTimer=setTimeout(storyTick, ev?2300:780);
 }

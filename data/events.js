@@ -162,5 +162,23 @@ window.EVENTS=[
 {y:2014,t:"Social media blocked",d:"Iraq blocks major platforms nationwide as ISIS advances on Mosul.",iso:["IRQ"]},
 {y:2020,t:"Shutdowns during protests",d:"Repeated nationwide restrictions accompany anti-government demonstrations.",iso:["IRQ"]},
 {y:2011,t:"War brings blackouts",d:"As civil war begins, Syria's government imposes the first of many nationwide internet blackouts.",iso:["SYR"]},
-{y:2013,t:"A near-total blackout",d:"A multi-day, nationwide outage hits amid fighting near Damascus.",iso:["SYR"]}
+{y:2013,t:"A near-total blackout",d:"A multi-day, nationwide outage hits amid fighting near Damascus.",iso:["SYR"]},
+
+// ── Story-mode nation timelines (city = a place inside the country; at = [lon,lat]) ──
+// United States
+{y:1994,t:"Netscape ships",d:"Netscape Navigator launches from Mountain View, opening the Web to millions.",iso:["USA"],city:"Mountain View",at:[-122.08,37.39]},
+{y:1995,t:"Amazon opens",d:"A bookstore launches from a Seattle garage — the start of e-commerce at scale.",iso:["USA"],city:"Seattle",at:[-122.33,47.61]},
+{y:1998,t:"Google is founded",d:"Two Stanford students launch a search engine from a Menlo Park garage.",iso:["USA"],city:"Menlo Park",at:[-122.18,37.45]},
+{y:2004,t:"Facebook launches",d:"A social network starts in a Harvard dorm in Cambridge and spreads worldwide.",iso:["USA"],city:"Cambridge",at:[-71.11,42.37]},
+{y:2007,t:"The iPhone arrives",d:"Apple unveils the iPhone from Cupertino — the mobile web era begins.",iso:["USA"],city:"Cupertino",at:[-122.03,37.32]},
+{y:2005,t:"YouTube goes live",d:"Online video takes off from San Bruno, just south of San Francisco.",iso:["USA"],city:"San Bruno",at:[-122.44,37.63]},
+// China
+{y:1998,t:"Tencent is founded",d:"A messaging startup launches in Shenzhen — it will become QQ and WeChat.",iso:["CHN"],city:"Shenzhen",at:[114.06,22.54]},
+{y:1999,t:"Alibaba is founded",d:"Jack Ma starts an e-commerce company from a Hangzhou apartment.",iso:["CHN"],city:"Hangzhou",at:[120.16,30.29]},
+{y:2000,t:"Baidu is founded",d:"China's dominant search engine launches in Beijing.",iso:["CHN"],city:"Beijing",at:[116.40,39.90]},
+{y:2011,t:"WeChat launches",d:"Tencent releases WeChat in Shenzhen — the app that puts a billion people online.",iso:["CHN"],city:"Shenzhen",at:[114.06,22.54]},
+// South Korea
+{y:1994,t:"Korea's first ISP",d:"Commercial internet access arrives in Seoul, seeding the world's fastest broadband nation.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
+{y:2004,t:"World's fastest broadband",d:"Seoul's dense fibre and PC-bang culture make Korea the global speed leader.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
+{y:2019,t:"Korea launches 5G first",d:"Seoul switches on the world's first nationwide 5G network.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]}
 ];

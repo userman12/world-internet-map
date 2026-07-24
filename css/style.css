@@ -231,6 +231,125 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .cmdkrow.sel,.cmdkrow:hover{background:rgba(23,184,166,.14)}
 .cmdkempty{padding:14px 16px;color:var(--muted);font-size:12.5px}
 
+/* ── story mode: UI slides away, globe drops to a horizon ─────────── */
+/* every overlay (.ov) glides up and out — the "we slid down" effect —
+   while the globe (#map, not an .ov) is re-fitted low as a horizon.    */
+.ov{transition:opacity .35s ease, transform .8s cubic-bezier(.66,0,.24,1)}
+#app.storymode .ov{transform:translateY(-130%);opacity:0 !important;pointer-events:none !important}
+#app.storymode .year,#app.storymode .ev{opacity:0 !important;pointer-events:none !important}
+.story{position:fixed;inset:0;z-index:30;display:none;pointer-events:none;
+  color:var(--ink);opacity:0;transition:opacity .5s ease .35s}
+#app.storymode .story{display:block;opacity:1}
+.story>*{pointer-events:auto}
+.storyx{position:absolute;top:22px;right:26px;z-index:20;width:34px;height:34px;border-radius:50%;
+  background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:20px;
+  line-height:1;cursor:pointer;transition:.15s}
+.storyx:hover{color:var(--ink);border-color:#3a4552}
+.storypick{position:absolute;left:0;right:0;top:12vh;text-align:center;padding:0 24px}
+.storyk{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);
+  font-weight:600;margin-bottom:10px}
+.storyh{font-family:Fraunces,serif;font-weight:600;font-size:clamp(26px,4vw,38px);margin:0}
+.storysub{font-size:13.5px;color:var(--muted);margin:12px 0 0;max-width:440px;
+  margin-left:auto;margin-right:auto;line-height:1.5}
+.storycards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.storycard{width:224px;background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:18px 18px 20px;cursor:pointer;text-align:left;transition:transform .18s,border-color .18s,box-shadow .18s;
+  opacity:0;transform:translateY(16px);animation:storyRise .6s cubic-bezier(.2,.7,.2,1) forwards}
+.storycard:nth-child(2){animation-delay:.09s}
+.storycard:nth-child(3){animation-delay:.18s}
+.storycard:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+.storycard .scflag{font-size:26px;line-height:1;margin-bottom:12px}
+.storycard b{display:block;font-size:16px;color:var(--ink);margin-bottom:5px}
+.storycard .sch{font-size:12.5px;color:var(--muted);line-height:1.45}
+@keyframes storyRise{to{opacity:1;transform:translateY(0)}}
+/* dossier: a docked data panel; the globe stays the immersive backdrop */
+.storyplay{position:absolute;inset:0;pointer-events:none}
+.dossier{position:absolute;top:0;right:0;width:430px;max-width:92vw;height:100%;
+  box-sizing:border-box;pointer-events:auto;padding:74px 26px 22px;
+  display:flex;flex-direction:column;gap:15px;overflow-y:auto;
+  background:linear-gradient(to left,rgba(14,17,22,.95) 58%,rgba(14,17,22,0));
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.doshead{display:flex;align-items:flex-start;gap:12px}
+.dosflag{font-size:34px;line-height:1}
+.doshgroup{flex:1;min-width:0}
+.spname{font-family:Fraunces,serif;font-weight:600;font-size:clamp(20px,2.4vw,27px);line-height:1.05}
+.dosregion{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.dostag{flex:none;font-size:10px;font-weight:600;letter-spacing:.03em;color:var(--accent);
+  background:rgba(23,184,166,.12);border:1px solid rgba(23,184,166,.35);border-radius:20px;
+  padding:4px 9px;white-space:nowrap;opacity:0;transform:translateY(-4px);transition:.4s}
+.dostag.show{opacity:1;transform:none}
+.dosmetric{display:flex;align-items:baseline;gap:14px}
+.spyear{font-family:Fraunces,serif;font-weight:600;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.dospct{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dospct b{font-family:Fraunces,serif;font-size:29px;font-weight:600;color:var(--ink)}
+.dospcts{font-size:15px;color:var(--muted);margin-left:1px}
+.dospctl{margin-left:7px}
+/* growth chart */
+.doschartwrap{position:relative}
+.doschart{width:100%;height:94px;display:block;overflow:visible}
+.doschartlbl{display:flex;justify-content:space-between;margin-top:5px;font-size:10px;
+  color:var(--muted);font-variant-numeric:tabular-nums}
+.doschartlbl #doschartnow{color:var(--accent);font-weight:600}
+.dc-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.dc-avg{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3;opacity:.5}
+.dc-ms{fill:var(--bg);stroke:var(--muted);stroke-width:1.5;transition:.4s}
+.dc-ms.hit{fill:var(--accent);stroke:var(--accent)}
+.dc-dot-halo{fill:var(--accent);opacity:.22}
+.dc-dot{fill:var(--accent);stroke:#04201d;stroke-width:1.5}
+/* event feed */
+.dosfeed{display:flex;flex-direction:column;gap:8px}
+.dosrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);
+  border-radius:11px;padding:9px 11px;animation:dosIn .45s cubic-bezier(.2,.7,.2,1)}
+.dosrow .de{font-size:19px;line-height:1.15;flex:none}
+.dosrow .dm{min-width:0}
+.dosrow .dt{font-size:10px;font-weight:600;letter-spacing:.03em;color:var(--accent);font-variant-numeric:tabular-nums}
+.dosrow h5{margin:1px 0 2px;font-family:Fraunces,serif;font-weight:600;font-size:13.5px;line-height:1.2;color:var(--ink)}
+.dosrow p{margin:0;font-size:11.5px;line-height:1.4;color:var(--muted)}
+@keyframes dosIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* stat chips */
+.dosstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.doschip{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 11px;
+  opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
+.doschip.show{opacity:1;transform:none}
+.doschip .dcv{font-family:Fraunces,serif;font-weight:600;font-size:16.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.doschip .dck{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.spctrl{display:flex;gap:10px;margin-top:auto;padding-top:8px}
+.spctrl .btn{flex:1}
+@media(max-width:760px){
+  .dossier{top:auto;bottom:0;left:0;right:0;width:100%;max-width:100%;height:auto;max-height:64vh;
+    padding:16px 16px 18px;gap:12px;
+    background:linear-gradient(to top,rgba(14,17,22,.97) 72%,rgba(14,17,22,0))}
+  .spyear{font-size:38px}.dospct b{font-size:24px}
+}
+/* event marker that pops over the map when a milestone fires */
+.sticon{position:absolute;left:-9999px;top:0;transform:translate(-50%,-50%);z-index:8;
+  pointer-events:none;opacity:0;display:flex;flex-direction:column;align-items:center;gap:7px;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+.sticon.pop{animation:stPop 2.6s cubic-bezier(.2,.7,.2,1) forwards}
+.sticon .stemoji{font-size:42px;line-height:1}
+.sticon .sttitle{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--ink);
+  background:rgba(22,27,34,.85);border:1px solid var(--line);border-radius:20px;padding:3px 11px;
+  white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+@keyframes stPop{
+  0%{opacity:0;transform:translate(-50%,-28%) scale(.4)}
+  12%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
+  22%{transform:translate(-50%,-50%) scale(1)}
+  76%{opacity:1;transform:translate(-50%,-66%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-82%) scale(.95)}}
+
+/* ── first-visit onboarding tour ──────────────────────────────────── */
+.onb{position:fixed;inset:0;z-index:42;pointer-events:none}
+.onbcard{position:fixed;pointer-events:auto;width:320px;background:var(--panel);
+  border:1px solid var(--line);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5);
+  padding:14px 16px}
+.onbtxt{font-size:13px;color:var(--ink);line-height:1.5;margin-bottom:12px}
+.onbrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.onbdots{display:flex;gap:5px}
+.onbdot{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.onbdot.on{background:var(--accent)}
+.onbbtns{display:flex;gap:8px}
+.onb-hi{outline:3px solid var(--accent);outline-offset:4px;border-radius:8px}
+
 /* ── country drill-down panel ───────────────────────────────────── */
 .cpanel{position:absolute;top:62px;right:30px;width:320px;z-index:8;display:none;
   background:rgba(22,27,34,.92);backdrop-filter:blur(6px);border:1px solid var(--line);

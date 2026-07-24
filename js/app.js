@@ -169,6 +169,7 @@ function fit(){
   W=innerWidth;H=innerHeight;
   if(view==="scatter"){fitScatter();return;}
   if(view==="race"){fitRace();return;}
+  if(storyOn){fitStoryGlobe();return;}
   if(view==="flat"){proj=projFlat;proj.fitExtent([[12,92],[W-12,H-84]],{type:"Sphere"});
     sphere.attr("fill","#0e1116");svg.classed("globe",false);}
   else{proj=projGlobe;const R=Math.min(W-40,H-150);
@@ -832,7 +833,9 @@ function updateCmpCursor(){
   d3.select("#cmpread").html(cmpReadoutHtml(yr));
 }
 d3.selectAll("#modeswitch button").on("click",function(){
-  const m=this.dataset.mode;if(m===appMode)return;
+  const m=this.dataset.mode;
+  if(m==="story"){enterStory();return;}   // story is a full takeover, not a persistent app mode
+  if(m===appMode)return;
   d3.selectAll("#modeswitch button").classed("on",false);d3.select(this).classed("on",true);
   setAppMode(m);
 });
@@ -932,6 +935,7 @@ Promise.all([
   if(view==="globe"){setSpin(spinOn);
     d3.select("#hint").classed("show",true);setTimeout(()=>d3.select("#hint").classed("show",false),3200);}
   applyURLState();
+  onbStart();
 }).catch(()=>{d3.select("#app").append("div").style("position","absolute").style("top","50%")
    .style("left","0").style("width","100%").style("text-align","center").style("color","#9aa4b2")
    .html("Map geometry could not load (offline?). Data is intact — reconnect and reload.");});
@@ -1138,3 +1142,316 @@ function applyURLState(){
   }
   syncURL();
 }
+
+/* ── first-visit onboarding tour ──────────────────────────────────────
+   a short coach-mark walkthrough of the key controls, shown once per
+   browser (localStorage flag) and skipped for anyone arriving via a
+   shared/deep link — they already have specific state in mind.       */
+const ONB_KEY="oiv_onboarded";
+const ONB_STEPS=[
+  {sel:null,       text:"Drag to spin the globe. Scroll or pinch to zoom in on a region."},
+  {sel:"#play",    text:"Press play to watch 30 years of adoption unfold, year by year."},
+  {sel:"#layerseg",text:"Switch data layers — adoption speed, mobile, broadband, price per GB, IPv6 and more."},
+  {sel:"#viewnav", text:"Cycle views: flat map, 3D globe, scatter plot, bar-chart race."},
+  {sel:".foot",    text:"Press ⌘K (Ctrl+K) any time to jump straight to a country."}
+];
+let onbStep=0;
+function onbClearHi(){document.querySelectorAll(".onb-hi").forEach(el=>el.classList.remove("onb-hi"));}
+function onbPlace(){
+  const s=ONB_STEPS[onbStep];
+  document.getElementById("onbtxt").textContent=s.text;
+  document.getElementById("onbdots").innerHTML=
+    ONB_STEPS.map((_,i)=>`<span class="onbdot${i===onbStep?" on":""}"></span>`).join("");
+  document.getElementById("onbnext").textContent=
+    onbStep===ONB_STEPS.length-1?"Got it":"Next";
+  onbClearHi();
+  const card=document.getElementById("onbcard");
+  const t=s.sel?document.querySelector(s.sel):null;
+  if(t){
+    t.classList.add("onb-hi");
+    const r=t.getBoundingClientRect(),cw=320,pad=14;
+    const left=Math.max(pad,Math.min(innerWidth-cw-pad,r.left+r.width/2-cw/2));
+    let top=r.bottom+16;
+    if(top+140>innerHeight)top=Math.max(pad,r.top-140-16);
+    card.style.left=left+"px";card.style.top=top+"px";
+    card.style.transform="";
+  }else{
+    card.style.left="50%";card.style.top="50%";
+    card.style.transform="translate(-50%,-50%)";
+  }
+}
+function onbNext(){
+  onbStep++;
+  if(onbStep>=ONB_STEPS.length){onbEnd();return;}
+  onbPlace();
+}
+function onbEnd(){
+  onbClearHi();
+  document.getElementById("onb").style.display="none";
+  localStorage.setItem(ONB_KEY,"1");
+}
+function onbStart(){
+  if(localStorage.getItem(ONB_KEY)||location.search)return;
+  onbStep=0;
+  document.getElementById("onb").style.display="block";
+  onbPlace();
+}
+document.getElementById("onbnext").addEventListener("click",onbNext);
+document.getElementById("onbskip").addEventListener("click",onbEnd);
+addEventListener("resize",()=>{if(document.getElementById("onb").style.display==="block")onbPlace();});
+addEventListener("keydown",ev=>{
+  if(ev.key==="Escape"&&document.getElementById("onb").style.display==="block")onbEnd();
+});
+
+/* ── story mode ───────────────────────────────────────────────────────
+   a cinematic takeover: the whole UI slides up and away while the globe
+   drops to sit low on screen as a horizon. the viewer picks one of three
+   countries with rich histories, the globe rotates to centre it, then a
+   year-by-year timelapse plays out the country's climb online with its
+   milestones as captions. built on the existing globe + valueAt + EVENTS
+   machinery — no new data.                                             */
+let storyOn=false,storyIso=null,storyYear=START,storyTimer=null,storyLastCap="";
+let stPrevView="globe",stPrevSpin=false,projAnim=null,stIconTimer=null;
+// framing: horizon = whole globe low on screen; focus = zoomed onto the chosen country
+const ST_HZ_S=0.72,ST_HZ_Y=1.16;
+const DOSSIER_W=430;                       // keep in sync with .dossier width in CSS
+// where to sit the zoomed globe so the chosen nation clears the dossier panel
+function stFocusView(){
+  const side=W>760;                        // wide → dossier docked right; narrow → bottom sheet
+  const availW=side?W-DOSSIER_W:W;
+  return {s:Math.min(availW,H)*(side?1.04:0.9),
+          tr:[side?availW/2:W/2, side?H*0.55:H*0.4]};
+}
+const EX=window.EXTRAS||{};
+const STORY_PICKS=[
+  {iso:"USA",flag:"🇺🇸",tag:"Where it began",hook:"Where the internet was born — from ARPANET to the dot-com boom and the smartphone age."},
+  {iso:"CHN",flag:"🇨🇳",tag:"World's largest",hook:"A billion people online, on its own terms — a walled garden that became the world's largest."},
+  {iso:"KOR",flag:"🇰🇷",tag:"Fastest sprint",hook:"The fastest sprint to half online ever recorded — from wired to world-leading in a decade."}
+];
+const STORY_PICK={};STORY_PICKS.forEach(p=>STORY_PICK[p.iso]=p);
+const STORY_SEC=document.getElementById("story");
+
+function fitStoryGlobe(){
+  proj=projGlobe;
+  const s=Math.min(W,H)*0.72;
+  projGlobe.scale(s).translate([W/2,H*1.16]).clipAngle(90);
+  sphere.attr("fill","url(#ocean)");svg.classed("globe",true);
+  path=d3.geoPath(proj);syncZoomExtent();redraw();paint(false);
+}
+// tween the orthographic projection (scale/translate/rotate) for smooth moves
+function tweenProj(toScale,toTr,toRot,dur,done){
+  if(projAnim){projAnim.stop();projAnim=null;}
+  const s0=projGlobe.scale(),t0=projGlobe.translate(),r0=projGlobe.rotate();
+  const iS=d3.interpolate(s0,toScale),iT=d3.interpolate(t0,toTr),iR=d3.interpolate(r0,toRot);
+  projAnim=d3.timer(el=>{
+    const k=Math.min(1,el/dur),e=d3.easeCubicInOut(k);
+    projGlobe.scale(iS(e)).translate(iT(e)).rotate(iR(e));
+    proj=projGlobe;path=d3.geoPath(proj);redraw();
+    if(k>=1){projAnim.stop();projAnim=null;if(done)done();}
+  });
+}
+function buildStoryCards(){
+  const box=document.getElementById("storycards");
+  box.innerHTML=STORY_PICKS.map(p=>{
+    const nm=DATA[p.iso]?DATA[p.iso].name:p.iso;
+    return `<button class="storycard" data-iso="${p.iso}">
+      <div class="scflag">${p.flag}</div><b>${nm}</b>
+      <div class="sch">${p.hook}</div></button>`;}).join("");
+  box.querySelectorAll(".storycard").forEach(b=>
+    b.addEventListener("click",()=>chooseStory(b.dataset.iso)));
+}
+function showChooser(){
+  clearTimeout(storyTimer);storyIso=null;hideStoryIcon();
+  document.getElementById("storyplay").style.display="none";
+  document.getElementById("storypick").style.display="";
+  buildStoryCards();                       // re-render to replay the rise animation
+  // ease back out to the neutral, whole-globe horizon
+  tweenProj(Math.min(W,H)*ST_HZ_S,[W/2,H*ST_HZ_Y],[-12,-18],900);
+}
+function enterStory(){
+  if(storyOn)return;
+  stPrevView=view;stPrevSpin=spinOn;
+  if(appMode!=="explore")                  // compare dimming would fight the timelapse
+    document.querySelector('#modeswitch button[data-mode="explore"]').click();
+  highlight=null;d3.selectAll(".btn[data-h]").classed("on",false);
+  setSpin(false);
+  if(view!=="globe")pickView("globe");     // normal globe fit first, then we drop to horizon
+  storyOn=true;year=null;
+  app.classed("storymode",true);
+  STORY_SEC.setAttribute("aria-hidden","false");
+  showChooser();
+  const s=Math.min(W,H)*0.72;
+  tweenProj(s,[W/2,H*1.16],projGlobe.rotate(),950);  // globe slides down to the horizon
+}
+// pick an emoji for a milestone from keywords in its title/description
+function storyIcon(ev){
+  const s=((ev.t||"")+" "+(ev.d||"")).toLowerCase();
+  const map=[
+    [/mobile|smartphone|iphone|android|handset|\b3g\b|\b4g\b|\b5g\b|\bphone/,"📱"],
+    [/social|facebook|twitter|youtube|instagram|tiktok|whatsapp|myspace/,"💬"],
+    [/censor|blocked|\bban\b|banned|firewall|shut ?down|blackout|outage|throttl|great wall/,"🚫"],
+    [/satellite|starlink|space/,"🛰️"],
+    [/cable|fibre|fiber|broadband|submarine|backbone|undersea|landing/,"🔌"],
+    [/wireless|wi-?fi|hotspot/,"📶"],
+    [/browser|mosaic|netscape|\bweb\b|website|www|http/,"🌐"],
+    [/google|search|yahoo/,"🔍"],
+    [/video|stream|netflix|broadcast/,"🎬"],
+    [/commerc|shop|e-?commerce|amazon|banner ad|dot-?com|market/,"🛒"],
+    [/50%|half|crosses|reach|majority|milestone|passes/,"🏁"],
+    [/found|launch|open|first|born|debut/,"🚀"]
+  ];
+  for(const [re,em] of map) if(re.test(s)) return em;
+  return "✨";
+}
+function showStoryIcon(ev,iso){
+  const el=document.getElementById("sticon");
+  if(!el||!ev)return;
+  el.innerHTML=`<div class="stemoji">${storyIcon(ev)}</div><div class="sttitle">${ev.t}</div>`;
+  const fv=stFocusView();let x=fv.tr[0],y=fv.tr[1];   // default: over the focused nation
+  const p=(typeof proj==="function")&&proj(labelPt(iso));
+  if(p&&isFinite(p[0])&&isFinite(p[1])){x=p[0];y=p[1];}
+  el.style.left=x+"px";el.style.top=(y-48)+"px";
+  el.classList.remove("pop");void el.offsetWidth;  // restart the pop animation
+  el.classList.add("pop");
+  clearTimeout(stIconTimer);
+  stIconTimer=setTimeout(()=>hideStoryIcon(),2600);
+}
+function hideStoryIcon(){
+  const el=document.getElementById("sticon");
+  if(el){el.classList.remove("pop");el.style.left="-9999px";}
+  clearTimeout(stIconTimer);
+}
+function exitStory(){
+  if(!storyOn)return;
+  storyOn=false;clearTimeout(storyTimer);storyIso=null;hideStoryIcon();
+  if(projAnim){projAnim.stop();projAnim=null;}
+  app.classed("storymode",false);
+  STORY_SEC.setAttribute("aria-hidden","true");
+  year=null;slider.value=START;
+  if(stPrevView!=="globe")pickView(stPrevView);else fit();
+  setSpin(stPrevSpin);
+}
+/* ── dossier growth chart ─────────────────────────────────────────────
+   a small line chart inside the panel: the country's climb online, the
+   world average as a faint dashed reference, dots on milestone years, and
+   a moving marker that tracks the playhead. drawn in pixel space (the svg
+   is preserveAspectRatio="none") so circles stay round and strokes even. */
+let DOS_CW=360,DOS_CH=94,WORLD_AVG=null;
+function worldAvgSeries(){
+  if(WORLD_AVG)return WORLD_AVG;
+  WORLD_AVG=[];
+  for(let y=START;y<=END;y++){let s=0,n=0;
+    for(const k in DATA){const v=valueAt(k,y);if(v!=null){s+=v;n++;}}
+    WORLD_AVG.push(n?s/n:0);}
+  return WORLD_AVG;
+}
+function dcX(y){return (y-START)/(END-START)*DOS_CW;}
+function dcY(pct){return DOS_CH-Math.max(0,Math.min(100,pct))/100*DOS_CH;}
+function dcPath(pts){return pts.map((p,i)=>(i?"L":"M")+dcX(p.y).toFixed(1)+" "+dcY(p.pct).toFixed(1)).join("");}
+function buildDossierChart(iso){
+  const svg=document.getElementById("doschart");
+  const r=svg.getBoundingClientRect();
+  DOS_CW=r.width||360;DOS_CH=r.height||94;
+  svg.setAttribute("viewBox",`0 0 ${DOS_CW} ${DOS_CH}`);
+  const avg=worldAvgSeries().map((v,i)=>({y:START+i,pct:v}));
+  const cty=[];for(let y=START;y<=END;y++){const v=valueAt(iso,y);if(v!=null)cty.push({y,pct:v});}
+  const ms=EVENTS.filter(e=>e.y>=START&&e.y<=END&&e.iso&&e.iso.includes(iso));
+  let h=`<path class="dc-avg" d="${dcPath(avg)}"/><path class="dc-line" d="${dcPath(cty)}"/>`;
+  ms.forEach(e=>{const v=valueAt(iso,e.y);if(v!=null)
+    h+=`<circle class="dc-ms" data-y="${e.y}" cx="${dcX(e.y).toFixed(1)}" cy="${dcY(v).toFixed(1)}" r="3"/>`;});
+  const y0=dcY(0);
+  h+=`<circle class="dc-dot-halo" id="dcdothalo" r="6" cx="0" cy="${y0}"/>`+
+     `<circle class="dc-dot" id="dcdot" r="3.4" cx="0" cy="${y0}"/>`;
+  svg.innerHTML=h;
+}
+function updateDossierChart(iso,y,pct){
+  const cx=dcX(y),cy=dcY(pct==null?0:pct);
+  const dot=document.getElementById("dcdot"),halo=document.getElementById("dcdothalo");
+  if(dot){dot.setAttribute("cx",cx.toFixed(1));dot.setAttribute("cy",cy.toFixed(1));}
+  if(halo){halo.setAttribute("cx",cx.toFixed(1));halo.setAttribute("cy",cy.toFixed(1));}
+  document.querySelectorAll("#doschart .dc-ms").forEach(c=>
+    c.classList.toggle("hit",+c.dataset.y<=y));
+  document.getElementById("doschartnow").textContent=y;
+}
+// four headline stats for the chosen country, latest available values
+function buildDossierStats(iso){
+  const d=DATA[iso],out=[];
+  if(d&&d.peak!=null)out.push({k:"Peak online",v:Math.round(d.peak)+"%"});
+  out.push({k:"Reached 50%",v:(d&&d.reached50)?d.y50:"not yet"});
+  ["mobile","mbps","price","ipv6","fotn"].forEach(kind=>{
+    if(out.length>=4)return;
+    const v=metValueAt(kind,iso,END);
+    if(v!=null)out.push({k:AXES[kind].short,v:AXES[kind].fmt(v)});
+  });
+  const box=document.getElementById("dosstats");
+  box.innerHTML=out.slice(0,4).map(s=>
+    `<div class="doschip"><div class="dcv">${s.v}</div><div class="dck">${s.k}</div></div>`).join("");
+  requestAnimationFrame(()=>box.querySelectorAll(".doschip").forEach((c,i)=>
+    setTimeout(()=>c.classList.add("show"),90*i)));
+}
+function chooseStory(iso){
+  if(!DATA[iso])return;
+  storyIso=iso;
+  document.getElementById("storypick").style.display="none";
+  document.getElementById("storyplay").style.display="";
+  const pk=STORY_PICK[iso]||{};
+  document.getElementById("dosflag").textContent=pk.flag||"";
+  document.getElementById("spname").textContent=DATA[iso].name;
+  document.getElementById("dosregion").textContent=REG[iso]||"";
+  const tag=document.getElementById("dostag");
+  tag.textContent=pk.tag||"";tag.classList.toggle("show",!!pk.tag);
+  document.getElementById("spreplay").textContent="Replay";
+  buildDossierChart(iso);
+  buildDossierStats(iso);
+  const ll=labelPt(iso);                   // [lon,lat] centroid → zoom in and centre it
+  hideStoryIcon();
+  const fv=stFocusView();
+  tweenProj(fv.s,fv.tr,[-ll[0],-ll[1]],1100,()=>startStoryPlay());
+}
+function startStoryPlay(){
+  storyYear=START;storyLastCap="";
+  document.getElementById("dosfeed").innerHTML="";
+  storyTick();
+}
+function storyCaption(iso,y){
+  const yr=EVENTS.filter(e=>e.y===y);
+  const cty=yr.find(e=>e.iso&&e.iso.includes(iso));   // prefer this country's own milestone
+  const glob=yr.find(e=>!e.iso);
+  return cty||glob||null;
+}
+// prepend a milestone into the dossier feed, keeping the list short
+function pushFeed(ev){
+  const feed=document.getElementById("dosfeed");
+  feed.insertAdjacentHTML("afterbegin",
+    `<div class="dosrow"><span class="de">${storyIcon(ev)}</span><div class="dm">`+
+    `<div class="dt">${ev.y}</div><h5>${ev.t}</h5><p>${ev.d}</p></div></div>`);
+  while(feed.children.length>5)feed.removeChild(feed.lastChild);
+}
+function storyTick(){
+  if(!storyOn||storyIso==null)return;
+  if(storyYear>END){storyEnd();return;}
+  const y=storyYear,iso=storyIso;
+  year=y;slider.value=y;paint(true);
+  const pct=valueAt(iso,y);
+  document.getElementById("spyear").textContent=y;
+  document.getElementById("dospctv").textContent=pct==null?"–":(pct<10?fmt1(pct):Math.round(pct));
+  updateDossierChart(iso,y,pct);
+  const ev=storyCaption(iso,y);
+  if(ev){storyLastCap=`<b>${ev.t}.</b> ${ev.d}`;
+    pushFeed(ev);pulseCountries([iso]);showStoryIcon(ev,iso);}
+  storyYear++;
+  storyTimer=setTimeout(storyTick, ev?1600:780);
+}
+function storyEnd(){
+  clearTimeout(storyTimer);
+  document.getElementById("spreplay").textContent="Replay";
+  const d=DATA[storyIso];
+  updateDossierChart(storyIso,END,valueAt(storyIso,END));
+  if(d&&d.reached50)
+    pushFeed({y:d.y50,t:`${d.name} crossed 50% online`,
+              d:`Half the country was online by ${d.y50}.`});
+}
+document.getElementById("storyx").addEventListener("click",exitStory);
+document.getElementById("spback").addEventListener("click",showChooser);
+document.getElementById("spreplay").addEventListener("click",()=>{if(storyIso)startStoryPlay();});
+addEventListener("keydown",ev=>{if(ev.key==="Escape"&&storyOn)exitStory();});

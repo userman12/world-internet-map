@@ -32,6 +32,7 @@
   <div class="modeswitch ov" id="modeswitch" role="group" aria-label="App mode">
     <button data-mode="explore" class="on" aria-pressed="true">Explore</button>
     <button data-mode="compare" aria-pressed="false">Compare</button>
+    <button data-mode="story" aria-pressed="false">Story</button>
   </div>
 
   <div class="cmppanel ov" id="cmppanel">
@@ -141,6 +142,55 @@
     <div class="cmdkbox">
       <input type="text" id="cmdkinput" placeholder="Jump to a country…" autocomplete="off" aria-label="Search countries"/>
       <div class="cmdklist" id="cmdklist"></div>
+    </div>
+  </div>
+  <div class="story" id="story" aria-hidden="true">
+    <div class="sticon" id="sticon" aria-hidden="true"></div>
+    <button class="storyx" id="storyx" aria-label="Exit story mode">×</button>
+    <div class="storypick" id="storypick">
+      <div class="storyk">Story mode</div>
+      <h2 class="storyh">Whose journey online?</h2>
+      <p class="storysub">Pick a country and watch three decades unfold, milestone by milestone.</p>
+      <div class="storycards" id="storycards"></div>
+    </div>
+    <div class="storyplay" id="storyplay" style="display:none">
+      <aside class="dossier" id="dossier" aria-live="polite">
+        <header class="doshead">
+          <span class="dosflag" id="dosflag"></span>
+          <div class="doshgroup">
+            <div class="spname" id="spname"></div>
+            <div class="dosregion" id="dosregion"></div>
+          </div>
+          <span class="dostag" id="dostag"></span>
+        </header>
+        <div class="dosmetric">
+          <span class="spyear" id="spyear">1990</span>
+          <span class="dospct"><b id="dospctv">0</b><span class="dospcts">%</span>
+            <span class="dospctl">online</span></span>
+        </div>
+        <div class="doschartwrap">
+          <svg class="doschart" id="doschart" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="doschartlbl"><span>1990</span><span id="doschartnow">1990</span><span>2024</span></div>
+        </div>
+        <div class="dosfeed" id="dosfeed"></div>
+        <div class="dosstats" id="dosstats"></div>
+        <div class="spctrl">
+          <button class="btn" id="spback">‹ Choose another</button>
+          <button class="btn play" id="spreplay">Replay</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <div class="onb" id="onb" style="display:none" role="dialog" aria-live="polite" aria-label="Quick tour">
+    <div class="onbcard" id="onbcard">
+      <div class="onbtxt" id="onbtxt"></div>
+      <div class="onbrow">
+        <span class="onbdots" id="onbdots"></span>
+        <div class="onbbtns">
+          <button class="btn" id="onbskip">Skip</button>
+          <button class="btn play" id="onbnext">Next</button>
+        </div>
+      </div>
     </div>
   </div>
   <div class="cpanel ov" id="cpanel">

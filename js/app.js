@@ -1210,16 +1210,16 @@ addEventListener("keydown",ev=>{
    year-by-year timelapse plays out the country's climb online with its
    milestones as captions. built on the existing globe + valueAt + EVENTS
    machinery — no new data.                                             */
-let storyOn=false,storyIso=null,storyYear=START,storyTimer=null,storyLastCap="";
+let storyOn=false,storyIso=null,storyYear=START,storyTimer=null,storyLastCap="",storyPaused=false;
 let stPrevView="globe",stPrevSpin=false,projAnim=null,stIconTimer=null;
 // framing: horizon = whole globe low on screen; focus = zoomed onto the chosen country
 const ST_HZ_S=0.72,ST_HZ_Y=1.16;
-const DOSSIER_W=430;                       // keep in sync with .dossier width in CSS
+const DOSSIER_W=492;                       // keep in sync with .dossier width in CSS
 // where to sit the zoomed globe so the chosen nation clears the dossier panel
 function stFocusView(){
   const side=W>760;                        // wide → dossier docked right; narrow → bottom sheet
   const availW=side?W-DOSSIER_W:W;
-  return {s:Math.min(availW,H)*(side?1.04:0.9),
+  return {s:Math.min(availW,H)*(side?0.94:0.86),
           tr:[side?availW/2:W/2, side?H*0.55:H*0.4]};
 }
 const EX=window.EXTRAS||{};
@@ -1306,15 +1306,16 @@ function storyIcon(ev){
 function showStoryIcon(ev,iso){
   const el=document.getElementById("sticon");
   if(!el||!ev)return;
-  el.innerHTML=`<div class="stemoji">${storyIcon(ev)}</div><div class="sttitle">${ev.t}</div>`;
+  el.innerHTML=`<div class="stemoji">${storyIcon(ev)}</div><div class="stcard">`+
+    `<div class="sttitle">${ev.t}</div>`+(ev.d?`<div class="stdesc">${ev.d}</div>`:"")+`</div>`;
   const fv=stFocusView();let x=fv.tr[0],y=fv.tr[1];   // default: over the focused nation
   const p=(typeof proj==="function")&&proj(labelPt(iso));
   if(p&&isFinite(p[0])&&isFinite(p[1])){x=p[0];y=p[1];}
-  el.style.left=x+"px";el.style.top=(y-48)+"px";
+  el.style.left=x+"px";el.style.top=(y-56)+"px";
   el.classList.remove("pop");void el.offsetWidth;  // restart the pop animation
   el.classList.add("pop");
   clearTimeout(stIconTimer);
-  stIconTimer=setTimeout(()=>hideStoryIcon(),2600);
+  stIconTimer=setTimeout(()=>hideStoryIcon(),4400);
 }
 function hideStoryIcon(){
   const el=document.getElementById("sticon");
@@ -1409,9 +1410,18 @@ function chooseStory(iso){
   tweenProj(fv.s,fv.tr,[-ll[0],-ll[1]],1100,()=>startStoryPlay());
 }
 function startStoryPlay(){
-  storyYear=START;storyLastCap="";
+  storyYear=START;storyLastCap="";storyPaused=false;
+  const pb=document.getElementById("sppause");pb.textContent="❚❚ Pause";pb.disabled=false;
   document.getElementById("dosfeed").innerHTML="";
   storyTick();
+}
+// pause / resume the year-by-year playback (button or spacebar)
+function toggleStoryPause(){
+  if(!storyOn||storyIso==null||storyYear>END)return;
+  storyPaused=!storyPaused;
+  const pb=document.getElementById("sppause");
+  if(storyPaused){clearTimeout(storyTimer);pb.textContent="▶ Resume";}
+  else{pb.textContent="❚❚ Pause";storyTick();}
 }
 function storyCaption(iso,y){
   const yr=EVENTS.filter(e=>e.y===y);
@@ -1428,7 +1438,7 @@ function pushFeed(ev){
   while(feed.children.length>5)feed.removeChild(feed.lastChild);
 }
 function storyTick(){
-  if(!storyOn||storyIso==null)return;
+  if(!storyOn||storyIso==null||storyPaused)return;
   if(storyYear>END){storyEnd();return;}
   const y=storyYear,iso=storyIso;
   year=y;slider.value=y;paint(true);
@@ -1440,10 +1450,11 @@ function storyTick(){
   if(ev){storyLastCap=`<b>${ev.t}.</b> ${ev.d}`;
     pushFeed(ev);pulseCountries([iso]);showStoryIcon(ev,iso);}
   storyYear++;
-  storyTimer=setTimeout(storyTick, ev?1600:780);
+  storyTimer=setTimeout(storyTick, ev?2300:780);
 }
 function storyEnd(){
-  clearTimeout(storyTimer);
+  clearTimeout(storyTimer);storyPaused=false;
+  const pb=document.getElementById("sppause");pb.textContent="❚❚ Pause";pb.disabled=true;
   document.getElementById("spreplay").textContent="Replay";
   const d=DATA[storyIso];
   updateDossierChart(storyIso,END,valueAt(storyIso,END));
@@ -1453,5 +1464,11 @@ function storyEnd(){
 }
 document.getElementById("storyx").addEventListener("click",exitStory);
 document.getElementById("spback").addEventListener("click",showChooser);
+document.getElementById("sppause").addEventListener("click",toggleStoryPause);
 document.getElementById("spreplay").addEventListener("click",()=>{if(storyIso)startStoryPlay();});
-addEventListener("keydown",ev=>{if(ev.key==="Escape"&&storyOn)exitStory();});
+addEventListener("keydown",ev=>{
+  if(!storyOn)return;
+  if(ev.key==="Escape")exitStory();
+  else if(ev.key===" "&&storyIso&&document.getElementById("storyplay").style.display!=="none"){
+    ev.preventDefault();toggleStoryPause();}
+});

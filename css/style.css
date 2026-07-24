@@ -264,7 +264,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 @keyframes storyRise{to{opacity:1;transform:translateY(0)}}
 /* dossier: a docked data panel; the globe stays the immersive backdrop */
 .storyplay{position:absolute;inset:0;pointer-events:none}
-.dossier{position:absolute;top:0;right:0;width:430px;max-width:92vw;height:100%;
+.dossier{position:absolute;top:0;right:0;width:492px;max-width:94vw;height:100%;
   box-sizing:border-box;pointer-events:auto;padding:74px 26px 22px;
   display:flex;flex-direction:column;gap:15px;overflow-y:auto;
   background:linear-gradient(to left,rgba(14,17,22,.95) 58%,rgba(14,17,22,0));
@@ -325,17 +325,19 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .sticon{position:absolute;left:-9999px;top:0;transform:translate(-50%,-50%);z-index:8;
   pointer-events:none;opacity:0;display:flex;flex-direction:column;align-items:center;gap:7px;
   filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
-.sticon.pop{animation:stPop 2.6s cubic-bezier(.2,.7,.2,1) forwards}
+.sticon.pop{animation:stPop 4.4s cubic-bezier(.2,.7,.2,1) forwards}
 .sticon .stemoji{font-size:42px;line-height:1}
-.sticon .sttitle{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--ink);
-  background:rgba(22,27,34,.85);border:1px solid var(--line);border-radius:20px;padding:3px 11px;
-  white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.sticon .stcard{background:rgba(16,20,26,.92);border:1px solid var(--line);border-radius:13px;
+  padding:9px 13px;width:262px;max-width:70vw;text-align:center;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sticon .sttitle{font-family:Fraunces,serif;font-size:14px;font-weight:600;color:var(--ink);line-height:1.2}
+.sticon .stdesc{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:4px}
 @keyframes stPop{
-  0%{opacity:0;transform:translate(-50%,-28%) scale(.4)}
-  12%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
-  22%{transform:translate(-50%,-50%) scale(1)}
-  76%{opacity:1;transform:translate(-50%,-66%) scale(1)}
-  100%{opacity:0;transform:translate(-50%,-82%) scale(.95)}}
+  0%{opacity:0;transform:translate(-50%,-40%) scale(.4)}
+  7%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}
+  13%{transform:translate(-50%,-50%) scale(1)}
+  86%{opacity:1;transform:translate(-50%,-58%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-72%) scale(.96)}}
 
 /* ── first-visit onboarding tour ──────────────────────────────────── */
 .onb{position:fixed;inset:0;z-index:42;pointer-events:none}

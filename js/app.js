@@ -1249,6 +1249,8 @@ function positionStoryCities(){
   const g=gCity.selectAll("g.stcity").data(storyCities,d=>d.name);
   g.exit().remove();
   const en=g.enter().append("g").attr("class","stcity");
+  en.append("circle").attr("class","stcity-ping").attr("r",4);   // one-shot ring on arrival
+  en.append("line").attr("class","stcity-lead").attr("x1",0).attr("y1",0).attr("display","none");
   en.append("circle").attr("class","stcity-halo").attr("r",7);
   en.append("circle").attr("class","stcity-dot").attr("r",3);
   en.append("text").attr("class","stcity-lbl").attr("x",8).attr("y",4).text(d=>d.name);
@@ -1267,19 +1269,24 @@ function positionStoryCities(){
     let dy=4;                                   // default text baseline offset
     if(v.y+dy-lastY<15)dy=lastY-v.y+15;         // stack below the previous label
     lastY=v.y+dy;
-    d3.select(v.node).select("text.stcity-lbl").attr("y",dy);
+    const sel=d3.select(v.node);
+    sel.select("text.stcity-lbl").attr("y",dy);
+    // draw a leader line tying a displaced label back to its dot
+    sel.select("line.stcity-lead")
+       .attr("display",dy>10?null:"none").attr("x2",6).attr("y2",dy-4);
   }
 }
 let stPrevView="globe",stPrevSpin=false,projAnim=null,stIconTimer=null;
 // framing: horizon = whole globe low on screen; focus = zoomed onto the chosen country
 const ST_HZ_S=0.72,ST_HZ_Y=1.16;
-const DOSSIER_W=492;                       // keep in sync with .dossier width in CSS
-// where to sit the zoomed globe so the chosen nation clears the dossier panel
+const STORY_PANE=0.46;                     // left globe pane share (keep in sync with .storyglobe flex)
+// frame the chosen nation into the left globe pane, clear of the dossier
 function stFocusView(){
-  const side=W>760;                        // wide → dossier docked right; narrow → bottom sheet
-  const availW=side?W-DOSSIER_W:W;
-  return {s:Math.min(availW,H)*(side?0.94:0.86),
-          tr:[side?availW/2:W/2, side?H*0.55:H*0.4]};
+  const side=W>760;                        // wide → globe left / dossier right; narrow → globe on top
+  const availW=side?W*STORY_PANE:W;
+  const availH=side?H:H*0.42;              // narrow: globe sits in the top ~38vh band
+  return {s:Math.min(availW,availH)*(side?0.94:0.9),
+          tr:[side?availW/2:W/2, side?H*0.52:availH*0.5]};
 }
 const EX=window.EXTRAS||{};
 const STORY_PICKS=[
@@ -1486,23 +1493,30 @@ function toggleStoryPause(){
   if(storyPaused){clearTimeout(storyTimer);pb.textContent="▶ Resume";}
   else{pb.textContent="❚❚ Pause";storyTick();}
 }
-function storyCaption(iso,y){
+// split a year's events into the two lanes: shared World vs this nation's own
+function storyEventsFor(iso,y){
   const yr=EVENTS.filter(e=>e.y===y);
-  const cty=yr.find(e=>e.iso&&e.iso.includes(iso));   // prefer this country's own milestone
-  const glob=yr.find(e=>!e.iso);
-  return cty||glob||null;
+  return {world:yr.find(e=>!e.iso)||null,
+          nation:yr.find(e=>e.iso&&e.iso.includes(iso))||null};
 }
-// prepend a milestone into the dossier feed, keeping the list short
-function pushFeed(ev){
+function tlCard(ev){
+  if(!ev)return "";
+  const cty=ev.city?`<span class="cty">📍 ${ev.city}</span>`:"";
+  return `<div class="tl-card"><span class="de">${storyIcon(ev)}</span>`+
+         `<h5>${ev.t}</h5><p>${ev.d}</p>${cty}</div>`;
+}
+// prepend one aligned timeline row (World left, year spine, Nation right)
+function pushTimeline(y,world,nation){
   const feed=document.getElementById("dosfeed");
-  // if the reader has scrolled down to browse past events, don't yank them
+  // if the reader has scrolled down to browse past years, don't yank them
   // back to the top — only auto-follow when they're already at the top
   const atTop=feed.scrollTop<=8;
   const h0=feed.scrollHeight;
   feed.insertAdjacentHTML("afterbegin",
-    `<div class="dosrow"><span class="de">${storyIcon(ev)}</span><div class="dm">`+
-    `<div class="dt">${ev.y}</div><h5>${ev.t}</h5><p>${ev.d}</p></div></div>`);
-  if(atTop){feed.scrollTop=0;}                 // keep the freshly-added card in view
+    `<div class="tl-row"><div class="tl-side world">${tlCard(world)}</div>`+
+    `<div class="tl-spine"><span class="tl-year">${y}</span></div>`+
+    `<div class="tl-side nat">${tlCard(nation)}</div></div>`);
+  if(atTop){feed.scrollTop=0;}                 // keep the freshly-added row in view
   else{feed.scrollTop+=feed.scrollHeight-h0;}  // compensate so the view stays put
   while(feed.children.length>16)feed.removeChild(feed.lastChild);
 }
@@ -1515,10 +1529,11 @@ function storyTick(){
   document.getElementById("spyear").textContent=y;
   document.getElementById("dospctv").textContent=pct==null?"–":(pct<10?fmt1(pct):Math.round(pct));
   updateDossierChart(iso,y,pct);
-  const ev=storyCaption(iso,y);
+  const {world,nation}=storyEventsFor(iso,y);
+  const ev=nation||world;
   if(ev){storyLastCap=`<b>${ev.t}.</b> ${ev.d}`;
-    pushFeed(ev);pulseCountries([iso]);   // right-panel feed is the event list; no on-map card
-    if(ev.city&&ev.at)addStoryCity(ev.city,ev.at);}
+    pushTimeline(y,world,nation);pulseCountries([iso]);
+    if(nation&&nation.city&&nation.at)addStoryCity(nation.city,nation.at);}
   storyYear++;
   storyTimer=setTimeout(storyTick, ev?2300:780);
 }
@@ -1529,7 +1544,7 @@ function storyEnd(){
   const d=DATA[storyIso];
   updateDossierChart(storyIso,END,valueAt(storyIso,END));
   if(d&&d.reached50)
-    pushFeed({y:d.y50,t:`${d.name} crossed 50% online`,
+    pushTimeline(d.y50,null,{y:d.y50,t:`${d.name} crossed 50% online`,
               d:`Half the country was online by ${d.y50}.`});
 }
 document.getElementById("storyx").addEventListener("click",exitStory);

@@ -166,19 +166,38 @@ window.EVENTS=[
 
 // ── Story-mode nation timelines (city = a place inside the country; at = [lon,lat]) ──
 // United States
+{y:1991,t:"First US web server",d:"The first Web server outside Europe goes live at SLAC in Stanford, California.",iso:["USA"],city:"Stanford",at:[-122.20,37.42]},
 {y:1994,t:"Netscape ships",d:"Netscape Navigator launches from Mountain View, opening the Web to millions.",iso:["USA"],city:"Mountain View",at:[-122.08,37.39]},
 {y:1995,t:"Amazon opens",d:"A bookstore launches from a Seattle garage — the start of e-commerce at scale.",iso:["USA"],city:"Seattle",at:[-122.33,47.61]},
+{y:1996,t:"Telecom Act rewrites the rules",d:"Washington deregulates telecoms, unleashing a wave of ISP and broadband build-out.",iso:["USA"],city:"Washington",at:[-77.04,38.90]},
 {y:1998,t:"Google is founded",d:"Two Stanford students launch a search engine from a Menlo Park garage.",iso:["USA"],city:"Menlo Park",at:[-122.18,37.45]},
+{y:1999,t:"Napster upends media",d:"File-sharing explodes from San Mateo, forcing the music industry online.",iso:["USA"],city:"San Mateo",at:[-122.33,37.56]},
 {y:2004,t:"Facebook launches",d:"A social network starts in a Harvard dorm in Cambridge and spreads worldwide.",iso:["USA"],city:"Cambridge",at:[-71.11,42.37]},
-{y:2007,t:"The iPhone arrives",d:"Apple unveils the iPhone from Cupertino — the mobile web era begins.",iso:["USA"],city:"Cupertino",at:[-122.03,37.32]},
 {y:2005,t:"YouTube goes live",d:"Online video takes off from San Bruno, just south of San Francisco.",iso:["USA"],city:"San Bruno",at:[-122.44,37.63]},
+{y:2006,t:"The cloud arrives",d:"Amazon Web Services launches from Seattle — startups can now scale without servers.",iso:["USA"],city:"Seattle",at:[-122.33,47.61]},
+{y:2007,t:"The iPhone arrives",d:"Apple unveils the iPhone from Cupertino — the mobile web era begins.",iso:["USA"],city:"Cupertino",at:[-122.03,37.32]},
+{y:2010,t:"Instagram & the photo web",d:"A photo-sharing app launches in San Francisco as smartphones put a camera in every pocket.",iso:["USA"],city:"San Francisco",at:[-122.42,37.77]},
+{y:2013,t:"Surveillance laid bare",d:"Leaks reveal mass online surveillance, reshaping the global debate on internet privacy.",iso:["USA"]},
+{y:2020,t:"America moves online",d:"The pandemic pushes work, school and healthcare onto the internet almost overnight.",iso:["USA"]},
 // China
+{y:1996,t:"China's first cybercafés",d:"Public internet cafés open in Beijing as the state-run backbone comes online.",iso:["CHN"],city:"Beijing",at:[116.40,39.90]},
 {y:1998,t:"Tencent is founded",d:"A messaging startup launches in Shenzhen — it will become QQ and WeChat.",iso:["CHN"],city:"Shenzhen",at:[114.06,22.54]},
 {y:1999,t:"Alibaba is founded",d:"Jack Ma starts an e-commerce company from a Hangzhou apartment.",iso:["CHN"],city:"Hangzhou",at:[120.16,30.29]},
 {y:2000,t:"Baidu is founded",d:"China's dominant search engine launches in Beijing.",iso:["CHN"],city:"Beijing",at:[116.40,39.90]},
+{y:2005,t:"The QQ generation",d:"Instant messaging and blogging boom from Shenzhen as urban China floods online.",iso:["CHN"],city:"Shenzhen",at:[114.06,22.54]},
+{y:2009,t:"The Great Firewall hardens",d:"Facebook, Twitter and YouTube are blocked; homegrown Weibo launches in Beijing.",iso:["CHN"],city:"Beijing",at:[116.40,39.90]},
 {y:2011,t:"WeChat launches",d:"Tencent releases WeChat in Shenzhen — the app that puts a billion people online.",iso:["CHN"],city:"Shenzhen",at:[114.06,22.54]},
+{y:2014,t:"Alibaba's record IPO",d:"The Hangzhou giant stages the largest IPO in history, powered by mobile shoppers.",iso:["CHN"],city:"Hangzhou",at:[120.16,30.29]},
+{y:2016,t:"A mobile-payment nation",d:"WeChat Pay and Alipay make China the first society to go largely cashless.",iso:["CHN"],city:"Shenzhen",at:[114.06,22.54]},
+{y:2021,t:"The platform crackdown",d:"Beijing tightens control over its tech giants, data and algorithms.",iso:["CHN"],city:"Beijing",at:[116.40,39.90]},
 // South Korea
 {y:1994,t:"Korea's first ISP",d:"Commercial internet access arrives in Seoul, seeding the world's fastest broadband nation.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
+{y:1996,t:"World-first CDMA network",d:"Korea launches the world's first commercial CDMA mobile network from Seoul.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
+{y:1999,t:"The PC-bang boom",d:"Internet gaming cafés sweep Seoul, turning Korea into a broadband-first culture.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
 {y:2004,t:"World's fastest broadband",d:"Seoul's dense fibre and PC-bang culture make Korea the global speed leader.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
+{y:2006,t:"Mobile broadband, world-first",d:"Korea rolls out WiBro from Seoul — wireless broadband years ahead of the world.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
+{y:2009,t:"The smartphone switch",d:"The iPhone's arrival flips Seoul from PCs to a mobile-first internet almost overnight.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
+{y:2011,t:"Gigabit for everyone",d:"Seoul begins rolling out gigabit home internet, the fastest on Earth.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
+{y:2018,t:"Esports capital of the world",d:"Seoul's arenas and streaming make Korea the global heart of competitive gaming.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
 {y:2019,t:"Korea launches 5G first",d:"Seoul switches on the world's first nationwide 5G network.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]}
 ];

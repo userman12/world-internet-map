@@ -262,13 +262,16 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .storycard b{display:block;font-size:16px;color:var(--ink);margin-bottom:5px}
 .storycard .sch{font-size:12.5px;color:var(--muted);line-height:1.45}
 @keyframes storyRise{to{opacity:1;transform:translateY(0)}}
-/* dossier: a docked data panel; the globe stays the immersive backdrop */
-.storyplay{position:absolute;inset:0;pointer-events:none}
-.dossier{position:absolute;top:0;right:0;width:492px;max-width:94vw;height:100%;
-  box-sizing:border-box;pointer-events:auto;padding:74px 26px 22px;
-  display:flex;flex-direction:column;gap:15px;overflow-y:auto;
-  background:linear-gradient(to left,rgba(14,17,22,.95) 58%,rgba(14,17,22,0));
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+/* two-pane split: globe lives in the left pane, the dossier owns the right */
+.storyplay{position:absolute;inset:0;display:flex;pointer-events:none}
+.storyglobe{flex:0 0 46%;min-width:0;pointer-events:none}   /* spacer — globe is framed here by JS */
+.dossier{flex:1 1 54%;position:relative;height:100%;
+  box-sizing:border-box;pointer-events:auto;padding:74px 28px 22px;
+  display:flex;flex-direction:column;gap:14px;overflow-y:auto;
+  background:linear-gradient(to left,rgba(14,17,22,.97) 82%,rgba(14,17,22,.9));
+  border-left:1px solid var(--line);
+  box-shadow:-14px 0 34px rgba(0,0,0,.42),inset 1px 0 0 rgba(23,184,166,.16);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .doshead{display:flex;align-items:flex-start;gap:12px}
 .dosflag{font-size:34px;line-height:1}
 .doshgroup{flex:1;min-width:0}
@@ -296,45 +299,67 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .dc-ms.hit{fill:var(--accent);stroke:var(--accent)}
 .dc-dot-halo{fill:var(--accent);opacity:.22}
 .dc-dot{fill:var(--accent);stroke:#04201d;stroke-width:1.5}
-/* event feed */
-/* feed scrolls within its own band so the stat chips below stay put */
-.dosfeed{display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow-y:auto;
-  min-height:0;padding-right:5px;scroll-behavior:smooth;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);
-  mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}
+/* dual-lane timeline: World milestones on the left, Nation's own on the right */
+.doslanes{display:grid;grid-template-columns:1fr 46px 1fr;align-items:center;
+  font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);padding-bottom:2px;border-bottom:1px solid var(--line)}
+.lane-h.world{text-align:right;padding-right:12px}
+.lane-h.nat{text-align:left;padding-left:12px;color:var(--accent)}
+/* the timeline scrolls within its own band so the stat chips below stay put */
+.dosfeed{display:flex;flex-direction:column;gap:2px;max-height:44vh;overflow-y:auto;
+  min-height:0;padding-right:4px;scroll-behavior:smooth;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 12px,#000 calc(100% - 12px),transparent 100%)}
 .dosfeed::-webkit-scrollbar{width:6px}
 .dosfeed::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px}
 .dosfeed::-webkit-scrollbar-track{background:transparent}
-.dosrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);
-  border-radius:11px;padding:9px 11px;flex:none;overflow:hidden;
+.tl-row{display:grid;grid-template-columns:1fr 46px 1fr;align-items:stretch;flex:none;overflow:hidden;
   animation:dosIn .55s cubic-bezier(.22,.68,.24,1) both}
-.dosrow .de{font-size:19px;line-height:1.15;flex:none}
-.dosrow .dm{min-width:0}
-.dosrow .dt{font-size:10px;font-weight:600;letter-spacing:.03em;color:var(--accent);font-variant-numeric:tabular-nums}
-.dosrow h5{margin:1px 0 2px;font-family:Fraunces,serif;font-weight:600;font-size:13.5px;line-height:1.2;color:var(--ink)}
-.dosrow p{margin:0;font-size:11.5px;line-height:1.4;color:var(--muted)}
+/* center year-spine with a connecting line so the two lanes read as one timeline */
+.tl-spine{grid-column:2;position:relative;display:flex;justify-content:center;align-items:flex-start;padding-top:9px}
+.tl-spine::before{content:"";position:absolute;top:0;bottom:-2px;left:50%;width:1px;margin-left:-.5px;background:var(--line)}
+.tl-year{position:relative;font-family:Fraunces,serif;font-weight:600;font-size:11px;font-variant-numeric:tabular-nums;
+  color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:20px;
+  padding:2px 0;width:42px;text-align:center}
+.tl-side{padding:9px 0}
+.tl-side.world{padding-right:12px;animation:tlInL .5s cubic-bezier(.22,.68,.24,1) both}
+.tl-side.nat{padding-left:12px;animation:tlInR .5s cubic-bezier(.22,.68,.24,1) both}
+.tl-card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 10px;overflow:hidden}
+.tl-side.nat .tl-card{border-color:rgba(23,184,166,.4);background:rgba(23,184,166,.08)}
+.tl-card .de{font-size:15px;line-height:1;display:block;margin-bottom:3px}
+.tl-card h5{margin:0 0 2px;font-family:Fraunces,serif;font-weight:600;font-size:12.5px;line-height:1.2;color:var(--ink)}
+.tl-card p{margin:0;font-size:11px;line-height:1.38;color:var(--muted)}
+.tl-card .cty{display:inline-block;margin-top:5px;font-size:9.5px;font-weight:600;letter-spacing:.03em;
+  color:#ffd27a;background:rgba(255,210,122,.12);border-radius:20px;padding:1px 7px}
 /* grow from zero height so siblings glide down instead of jumping */
 @keyframes dosIn{
-  0%{opacity:0;transform:translateY(-6px);max-height:0;margin-top:-8px}
+  0%{opacity:0;max-height:0;margin-top:-6px}
   55%{opacity:1}
-  100%{opacity:1;transform:none;max-height:220px;margin-top:0}}
+  100%{opacity:1;max-height:260px;margin-top:0}}
+@keyframes tlInL{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+@keyframes tlInR{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){
-  .dosrow{animation-duration:.01ms}
+  .tl-row,.tl-side{animation-duration:.01ms}
   .dosfeed{scroll-behavior:auto}}
-/* stat chips */
-.dosstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.doschip{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 11px;
+/* stat chips — compact 4-across strip so they don't eat the timeline's height */
+.dosstats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.doschip{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 8px;
   opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}
 .doschip.show{opacity:1;transform:none}
-.doschip .dcv{font-family:Fraunces,serif;font-weight:600;font-size:16.5px;color:var(--ink);font-variant-numeric:tabular-nums}
-.doschip .dck{font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.doschip .dcv{font-family:Fraunces,serif;font-weight:600;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums}
+.doschip .dck{font-size:8.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-top:2px}
 .spctrl{display:flex;gap:10px;margin-top:auto;padding-top:8px}
 .spctrl .btn{flex:1}
 @media(max-width:760px){
-  .dossier{top:auto;bottom:0;left:0;right:0;width:100%;max-width:100%;height:auto;max-height:64vh;
-    padding:16px 16px 18px;gap:12px;
-    background:linear-gradient(to top,rgba(14,17,22,.97) 72%,rgba(14,17,22,0))}
+  .storyplay{flex-direction:column}
+  .storyglobe{flex:0 0 38vh}
+  .dossier{flex:1 1 auto;width:100%;height:auto;padding:16px 16px 18px;gap:12px;
+    border-left:none;border-top:1px solid var(--line);
+    box-shadow:0 -14px 30px rgba(0,0,0,.42);
+    background:linear-gradient(to top,rgba(14,17,22,.98) 84%,rgba(14,17,22,.9))}
   .spyear{font-size:38px}.dospct b{font-size:24px}
+  .dosstats{grid-template-columns:1fr 1fr}
+  .doslanes,.tl-row{grid-template-columns:1fr 40px 1fr}
 }
 /* event marker that pops over the map when a milestone fires */
 .sticon{position:absolute;left:-9999px;top:0;transform:translate(-50%,-50%);z-index:8;
@@ -349,14 +374,23 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .sticon .stdesc{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:4px}
 /* persistent city pins during a story run */
 #storycities{pointer-events:none}
+.stcity-lead{stroke:#ffd27a;stroke-width:.8;opacity:.4}
 .stcity-dot{fill:#ffd27a;stroke:#1a1408;stroke-width:.8}
 .stcity-halo{fill:none;stroke:#ffd27a;stroke-width:1.4;opacity:.55;animation:stcityPulse 2.6s ease-out infinite}
+/* one-shot ping ring that fires once as the pin lands */
+.stcity-ping{fill:none;stroke:#ffd27a;stroke-width:1.6;animation:stcityPing 1s cubic-bezier(.2,.7,.2,1) forwards}
 .stcity-lbl{font-family:Fraunces,serif;font-size:12px;font-weight:600;fill:#fff;
   paint-order:stroke;stroke:rgba(8,10,14,.85);stroke-width:3px;stroke-linejoin:round}
-.stcity{animation:stcityIn .5s cubic-bezier(.2,.7,.2,1) both}
+/* fade only — the group's SVG transform carries the pin position, so the
+   CSS transform property must stay clear of it; the ping ring gives the pop */
+.stcity{animation:stcityIn .55s ease-out both}
 @keyframes stcityIn{from{opacity:0}to{opacity:1}}
 @keyframes stcityPulse{0%{r:5;opacity:.6}100%{r:13;opacity:0}}
-@media(prefers-reduced-motion:reduce){.stcity-halo{animation:none}.stcity{animation-duration:.01ms}}
+@keyframes stcityPing{0%{r:4;opacity:.8}100%{r:22;opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .stcity-halo,.stcity-ping{animation:none}
+  .stcity-ping{display:none}
+  .stcity{animation-duration:.01ms}}
 @keyframes stPop{
   0%{opacity:0;transform:translate(-50%,-40%) scale(.4)}
   7%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}

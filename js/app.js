@@ -1517,7 +1517,7 @@ function storyTick(){
   updateDossierChart(iso,y,pct);
   const ev=storyCaption(iso,y);
   if(ev){storyLastCap=`<b>${ev.t}.</b> ${ev.d}`;
-    pushFeed(ev);pulseCountries([iso]);showStoryIcon(ev,iso);
+    pushFeed(ev);pulseCountries([iso]);   // right-panel feed is the event list; no on-map card
     if(ev.city&&ev.at)addStoryCity(ev.city,ev.at);}
   storyYear++;
   storyTimer=setTimeout(storyTick, ev?2300:780);

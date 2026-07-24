@@ -297,15 +297,30 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .dc-dot-halo{fill:var(--accent);opacity:.22}
 .dc-dot{fill:var(--accent);stroke:#04201d;stroke-width:1.5}
 /* event feed */
-.dosfeed{display:flex;flex-direction:column;gap:8px}
+/* feed scrolls within its own band so the stat chips below stay put */
+.dosfeed{display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow-y:auto;
+  min-height:0;padding-right:5px;scroll-behavior:smooth;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}
+.dosfeed::-webkit-scrollbar{width:6px}
+.dosfeed::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px}
+.dosfeed::-webkit-scrollbar-track{background:transparent}
 .dosrow{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);
-  border-radius:11px;padding:9px 11px;animation:dosIn .45s cubic-bezier(.2,.7,.2,1)}
+  border-radius:11px;padding:9px 11px;flex:none;overflow:hidden;
+  animation:dosIn .55s cubic-bezier(.22,.68,.24,1) both}
 .dosrow .de{font-size:19px;line-height:1.15;flex:none}
 .dosrow .dm{min-width:0}
 .dosrow .dt{font-size:10px;font-weight:600;letter-spacing:.03em;color:var(--accent);font-variant-numeric:tabular-nums}
 .dosrow h5{margin:1px 0 2px;font-family:Fraunces,serif;font-weight:600;font-size:13.5px;line-height:1.2;color:var(--ink)}
 .dosrow p{margin:0;font-size:11.5px;line-height:1.4;color:var(--muted)}
-@keyframes dosIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+/* grow from zero height so siblings glide down instead of jumping */
+@keyframes dosIn{
+  0%{opacity:0;transform:translateY(-6px);max-height:0;margin-top:-8px}
+  55%{opacity:1}
+  100%{opacity:1;transform:none;max-height:220px;margin-top:0}}
+@media(prefers-reduced-motion:reduce){
+  .dosrow{animation-duration:.01ms}
+  .dosfeed{scroll-behavior:auto}}
 /* stat chips */
 .dosstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .doschip{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 11px;

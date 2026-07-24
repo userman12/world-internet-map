@@ -1435,7 +1435,8 @@ function pushFeed(ev){
   feed.insertAdjacentHTML("afterbegin",
     `<div class="dosrow"><span class="de">${storyIcon(ev)}</span><div class="dm">`+
     `<div class="dt">${ev.y}</div><h5>${ev.t}</h5><p>${ev.d}</p></div></div>`);
-  while(feed.children.length>5)feed.removeChild(feed.lastChild);
+  feed.scrollTop=0;                        // keep the freshly-added card in view
+  while(feed.children.length>16)feed.removeChild(feed.lastChild);
 }
 function storyTick(){
   if(!storyOn||storyIso==null||storyPaused)return;

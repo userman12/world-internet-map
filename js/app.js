@@ -143,10 +143,8 @@ function metValueAt(kind,iso,yr){
 function baseColor(iso){const d=DATA[iso];if(!d)return NODATA;const g=gapOf(d);
   if(g==null)return d.y10!=null?CENSOR:NEVER;return scale(g);}
 function colorOf(iso){
-  if(year!=null){const k=layer==="speed"?"net":layer,v=metValueAt(k,iso,year);
-    return v==null?NODATA:SCALES[k](v);}
   if(layer==="speed")return baseColor(iso);
-  const v=metValueAt(layer,iso,END);
+  const yr=year!=null?year:END,v=metValueAt(layer,iso,yr);
   return v==null?NODATA:SCALES[layer](v);}
 // map dimming/highlight is "active" either from an Explore highlight set or
 // from a Compare selection — both light up a subset and dim the rest.
@@ -235,7 +233,7 @@ function updateLegend(){
   if(view==="scatter"||view==="race"){d3.select("#legend").style("display","none");
     d3.select("#legend2").style("display","none");d3.select("#rank").classed("show",false);return;}
   const rankOn=!!highlight,tl=app.classed("tl");
-  const mag=tl?(layer==="speed"?"net":layer):(layer!=="speed"?layer:null);
+  const mag=layer==="speed"?null:layer;
   d3.select("#legend").style("display",(!rankOn&&!mag)?null:"none");
   d3.select("#legend2").style("display",(!rankOn&&mag)?"block":"none");
   if(mag){const L=LAYERS[mag];

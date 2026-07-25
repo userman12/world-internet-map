@@ -481,6 +481,7 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 #cleanbtn:hover{opacity:1;color:var(--ink)}
 #app.clean #cleanbtn{opacity:.28}
 #app.clean #cleanbtn:hover{opacity:1}
+#app.storymode #cleanbtn{display:none}
 
 .hint{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);font-size:11.5px;color:#6b7480;z-index:5;opacity:0;transition:opacity .3s;pointer-events:none}
 .hint.show{opacity:1}

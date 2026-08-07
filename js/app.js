@@ -581,11 +581,28 @@ d3.select("#xaxis").on("change",function(){scX=this.value;renderScatter(true);sy
 d3.select("#yaxis").on("change",function(){scY=this.value;renderScatter(true);syncURL();});
 populateAxisSelects();
 
+/* below this width the layout restacks into header / map / bottom band —
+   see the mobile block in style.css. Kept in one place so the CSS
+   breakpoint and the JS that positions against it cannot drift apart. */
+const MOBILE_Q=matchMedia("(max-width:820px)");
+/* the bottom band is two absolutely-positioned siblings (.rightcol above
+   .controls) with no common wrapper to flex, and .rightcol's height varies
+   with the legend it happens to be showing — so measure it and stack. */
+function layoutStack(){
+  const ctr=document.getElementById("filters");
+  const rc=document.querySelector(".rightcol");
+  if(!MOBILE_Q.matches){ctr.style.bottom="";return;}
+  const h=rc.getBoundingClientRect().height;
+  ctr.style.bottom=(14+h+9)+"px";
+}
 function fitFilters(){
   // flex-wrap leaves the panel at max-width even when its wrapped lines end
   // short of the edge — shrink it to the widest actual line
   const fl=document.getElementById("filters");
   fl.style.width="";
+  // on mobile the panel is a full-width strip whose rows scroll sideways;
+  // there is no wrapped line to shrink to
+  if(MOBILE_Q.matches)return;
   const pr=fl.getBoundingClientRect();
   let right=0;
   fl.querySelectorAll(".crow > *").forEach(el=>{
@@ -596,6 +613,7 @@ function fitFilters(){
 }
 function updateTlPos(){
   fitFilters();
+  layoutStack();          // must precede the measure: it moves #filters
   const f=document.getElementById("filters").getBoundingClientRect();
   const tl=document.getElementById("tlrow");
   tl.style.left=f.left+"px";
@@ -650,7 +668,10 @@ slider.addEventListener("input",()=>{
 buildTicks();
 
 /* ── country panel ─────────────────────────────────────────────── */
-const CPW=288,CPH=150,CPM={t:10,r:8,b:16,l:26};
+// CPW follows the rendered chart width: 288 inside the desktop card, full
+// width inside the mobile bottom sheet. Re-measured on every renderPanel().
+let CPW=288;
+const CPH=150,CPM={t:10,r:8,b:16,l:26};
 let panelIso=null,cpX=null,cpY=null;
 
 function openPanel(iso){
@@ -666,6 +687,11 @@ function closePanel(){
   app.classed("cp",false);
   d3.select("#cpanel").classed("show",false);
   syncURL();
+}
+// "hover" is meaningless on a phone — name the gesture the reader actually has
+function cpReadHint(){
+  return MOBILE_Q.matches?"drag across the chart for yearly values"
+                         :"hover the chart for yearly values";
 }
 function cpSeries(kind){
   const s=kind==="net"?DATA[panelIso]:(MET[kind]&&MET[kind][panelIso]);
@@ -683,6 +709,11 @@ function renderPanel(){
   d3.select("#cpstats").html(`${stat} · now <b>${d.latest!=null?d.latest+"%":"—"}</b> online`+(d.lowconf?" · sparse data *":""));
 
   const svgP=d3.select("#cpchart");svgP.selectAll("*").remove();
+  // size the chart to the space it was actually given, then draw in those
+  // coordinates 1:1 (viewBox + width:100%) so nothing is scaled or blurred
+  const cw=svgP.node().getBoundingClientRect().width;
+  if(cw>40)CPW=Math.round(cw);
+  svgP.attr("width",null).attr("viewBox",`0 0 ${CPW} ${CPH}`);
   const series={net:cpSeries("net"),mobile:cpSeries("mobile"),bband:cpSeries("bband")};
   const ymax=Math.max(100,...(series.mobile||[]).map(p=>p.v));
   cpX=d3.scaleLinear().domain([START,END]).range([CPM.l,CPW-CPM.r]);
@@ -729,14 +760,18 @@ function renderPanel(){
   svgP.append("rect").attr("x",CPM.l).attr("y",CPM.t)
     .attr("width",CPW-CPM.l-CPM.r).attr("height",CPH-CPM.t-CPM.b)
     .attr("fill","transparent")
-    .on("mousemove",function(ev){
-      const yr=Math.round(cpX.invert(d3.pointer(ev,this)[0]));
+    .on("mousemove touchmove",function(ev){
+      // touch reports through ev.touches; a finger drag reads the chart the
+      // same way a hover does, which is the only way to reach it on a phone
+      const pt=ev.touches?d3.pointer(ev.touches[0],this):d3.pointer(ev,this);
+      const yr=Math.max(START,Math.min(END,Math.round(cpX.invert(pt[0]))));
+      if(ev.touches)ev.preventDefault();      // don't scroll the sheet while reading
       d3.select("#cphover").attr("display",null).attr("x1",cpX(yr)).attr("x2",cpX(yr));
       const f=(k,u)=>{const v=metValueAt(k,panelIso,yr);return v!=null?v+u:"—";};
       d3.select("#cpread").html(`<b>${yr}</b> · online ${f("net","%")} · mob ${f("mobile","")} · bb ${f("bband","")}`);})
-    .on("mouseleave",()=>{d3.select("#cphover").attr("display","none");
-      d3.select("#cpread").html("hover the chart for yearly values");});
-  d3.select("#cpread").html("hover the chart for yearly values");
+    .on("mouseleave touchend",()=>{d3.select("#cphover").attr("display","none");
+      d3.select("#cpread").html(cpReadHint());});
+  d3.select("#cpread").html(cpReadHint());
   updateCursor();
 }
 function updateCursor(){
@@ -746,6 +781,33 @@ function updateCursor(){
   if(year!=null)d3.select("#cpcursor").attr("x1",cpX(year)).attr("x2",cpX(year));
 }
 d3.select("#cpx").on("click",closePanel);
+
+/* on mobile the panel is a bottom sheet: let a downward drag dismiss it,
+   which is the gesture the shape promises. Only starts when the sheet is
+   scrolled to the top, so a long milestone list still scrolls normally. */
+function bindSheetDrag(el,onClose){
+  let y0=0,dy=0,active=false;
+  el.addEventListener("touchstart",ev=>{
+    if(!MOBILE_Q.matches||ev.touches.length!==1||el.scrollTop>0)return;
+    // the chart reads values from a finger drag of its own — a touch that
+    // starts on it belongs to the chart, not to the dismiss gesture
+    if(ev.target.closest("svg"))return;
+    y0=ev.touches[0].clientY;dy=0;active=true;
+    el.style.transition="none";
+  },{passive:true});
+  el.addEventListener("touchmove",ev=>{
+    if(!active)return;
+    dy=Math.max(0,ev.touches[0].clientY-y0);   // downward only
+    el.style.transform="translateY("+dy+"px)";
+  },{passive:true});
+  el.addEventListener("touchend",()=>{
+    if(!active)return;
+    active=false;
+    el.style.transition="";el.style.transform="";
+    if(dy>90)onClose();
+  });
+}
+bindSheetDrag(document.getElementById("cpanel"),closePanel);
 
 /* ── Compare mode ──────────────────────────────────────────────────────
    pick 2–4 countries (click them on the map), overlay one metric's curve
@@ -935,7 +997,7 @@ Promise.all([
   if(view==="globe"){setSpin(spinOn);
     d3.select("#hint").classed("show",true);setTimeout(()=>d3.select("#hint").classed("show",false),3200);}
   applyURLState();
-  onbStart();
+  youAreStart(onbStart);
 }).catch(()=>{d3.select("#app").append("div").style("position","absolute").style("top","50%")
    .style("left","0").style("width","100%").style("text-align","center").style("color","#9aa4b2")
    .html("Map geometry could not load (offline?). Data is intact — reconnect and reload.");});
@@ -1090,7 +1152,10 @@ d3.selectAll(".btn[data-h]").on("click",function(){
 d3.select("#reset").on("click",()=>{highlight=null;exitTimelapse();closePanel();resetZoom();
   d3.selectAll(".btn[data-h]").classed("on",false);
   buildLabels();buildRank();redraw();paint(true);syncURL();});
-addEventListener("resize",()=>{if(loaded)fit();resetZoom();updateTlPos();});
+addEventListener("resize",()=>{if(loaded)fit();resetZoom();updateTlPos();
+  // the panel chart is sized from its container, which just changed
+  if(panelIso)renderPanel();
+  if(appMode==="compare")renderCompare();});
 
 /* ── shareable URL state ──────────────────────────────────────────────
    every meaningful control writes itself into the query string, and the
@@ -1219,6 +1284,52 @@ function onbStart(){
 }
 document.getElementById("onbnext").addEventListener("click",onbNext);
 document.getElementById("onbskip").addEventListener("click",onbEnd);
+
+/* ── "your country": the first-visit entry point ──────────────────────
+   the app opens on a spinning globe and thirteen controls, with nothing
+   tying the visitor to any of it. So name their own country and state its
+   one headline number.
+
+   The country is inferred from the browser's IANA time zone (data/tz.js):
+   no permission prompt, no geolocation API, no network call, nothing sent
+   anywhere. An unlisted zone yields nothing and the prompt stays hidden —
+   silence is the correct failure, a wrong country is not.
+
+   Suppressed for anyone arriving on a deep link, exactly as the tour is:
+   they already have specific state in mind.                            */
+const YA_KEY="oiv_youare";
+function guessIso(){
+  try{
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const iso=tz&&(window.TZ_ISO||{})[tz];
+    return iso&&DATA[iso]?iso:null;
+  }catch(e){return null;}
+}
+function youAreCopy(iso){
+  const d=DATA[iso],tgt=mode==="g50"?50:40,g=gapOf(d),yc=ycOf(d);
+  if(g!=null)return `<b>${d.name}</b> took <b class="yan">${g} year${g===1?"":"s"}</b> `
+    +`to climb from 10% to ${tgt}% of people online — crossing ${tgt}% in ${yc}.`;
+  if(d.y10!=null)return `<b>${d.name}</b> crossed 10% online in <b class="yan">${d.y10}</b> `
+    +`and still has not reached ${tgt}%.`;
+  return `<b>${d.name}</b> has never reached 10% of its people online.`;
+}
+// `then` runs the onboarding tour; taking the offer counts as the tour's
+// first step, so accepting replaces it rather than stacking on top of it.
+function youAreStart(then){
+  const iso=(location.search||localStorage.getItem(YA_KEY))?null:guessIso();
+  if(!iso){then();return;}
+  const el=d3.select("#youare");
+  d3.select("#yatxt").html(youAreCopy(iso));
+  el.classed("show",true);
+  const close=took=>{
+    localStorage.setItem(YA_KEY,"1");
+    el.classed("show",false);
+    if(took){localStorage.setItem(ONB_KEY,"1");openPanel(iso);}
+    else then();
+  };
+  d3.select("#yago").on("click",()=>close(true));
+  d3.select("#yano").on("click",()=>close(false));
+}
 addEventListener("resize",()=>{if(document.getElementById("onb").style.display==="block")onbPlace();});
 addEventListener("keydown",ev=>{
   if(ev.key==="Escape"&&document.getElementById("onb").style.display==="block")onbEnd();

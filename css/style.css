@@ -427,7 +427,10 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .cpstats b{color:var(--ink)}
 .cpread{font-size:11px;color:var(--muted);margin-bottom:3px;font-variant-numeric:tabular-nums;min-height:14px}
 .cpread b{color:var(--ink)}
-#cpchart{display:block;width:288px;height:150px}
+/* fluid: the card is 320px wide with 16px padding, so this still resolves to
+   exactly 288px on desktop — but it also fills the full-width mobile sheet.
+   renderPanel() measures the result and redraws the chart at that width. */
+#cpchart{display:block;width:100%;height:150px}
 .cpgrid{stroke:#232a33;stroke-width:1}
 .cpaxis{fill:#5c6572;font-size:9px}
 .cplegend{display:flex;gap:12px;margin-top:7px;font-size:10.5px;color:var(--muted);flex-wrap:wrap}
@@ -493,11 +496,99 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .tip .g b{color:var(--ink);font-variant-numeric:tabular-nums}
 .tip .big{font-size:12.5px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);color:var(--ink)}
 .tip .big b{font-size:15px}
-@media(max-width:820px){.hd{max-width:78vw}.rightcol .panel:not(.pctl),.cpanel,.cmppanel{display:none !important}
-  .controls{max-width:calc(58vw)}.controls,.rightcol{bottom:14px}.controls{left:14px}
-  .rightcol{right:14px;width:auto}.pctl{padding:9px 11px}
-  .grp .gl,.crow>.gl{display:none}h1{font-size:23px}
-  .year .yy{font-size:38px}.ev{width:220px;top:118px}
+/* ── "your country": first-visit entry point ───────────────────────────
+   one line naming the visitor's own country, inferred from the browser time
+   zone. Sits bottom-centre, the one strip of desktop chrome that is empty. */
+.youare{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:12;
+  display:none;align-items:center;gap:14px;max-width:min(560px,92vw);
+  background:rgba(22,27,34,.94);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:12px;padding:12px 14px;
+  box-shadow:0 12px 36px rgba(0,0,0,.5)}
+.youare.show{display:flex}
+.yatxt{font-size:13px;line-height:1.45;color:var(--muted)}
+.yatxt b{color:var(--ink);font-weight:600}
+.yatxt .yan{color:var(--accent)}
+.yabtns{display:flex;gap:8px;flex:none}
+
+/* ── mobile (≤820px) ───────────────────────────────────────────────────
+   the desktop layout rings a central globe with absolutely-positioned
+   panels; on a phone that ring collapses onto itself — the header, the
+   source note and the freshness badge all land in the same corner. So the
+   page is restacked into three bands: header, map, bottom control stack.
+   The country panel becomes a bottom sheet instead of being hidden, which
+   is what used to make tapping a country do nothing at all. */
+@media(max-width:820px){
+  /* header band — the long description, credit line, source note and
+     freshness badge are desktop luxuries that only pile up here */
+  .modeswitch{top:10px}
+  .hd{top:56px;left:14px;right:14px;max-width:none}
+  h1{font-size:23px;margin-bottom:6px}
+  .kicker{font-size:10px;margin-bottom:5px}
+  .sub,.credit,.foot,.freshbadge,.hint,#cleanbtn{display:none}
+  .livecount{margin-top:8px;font-size:12px}
+  .livecount b{font-size:14px}
+  /* the year readout and the title share one narrow band during playback,
+     and there is no room for both — while the timelapse runs the year is
+     the live figure, so the standing header gives way to it */
+  #app.showyear .kicker,#app.showyear h1{opacity:0;transition:opacity .3s}
+  .year{top:56px;right:14px}
+  .year .yy{font-size:38px}
+  .ev{width:220px;top:150px;right:14px}
+
+  /* bottom band — playback + legend on one row, the layer picker below it.
+     Both rows scroll sideways rather than wrapping into a wall of buttons
+     that covered half the globe. .controls' offset is set by layoutStack()
+     in app.js, which measures the row above it. */
+  .controls{left:14px;right:14px;max-width:none;padding:9px 11px;gap:7px}
+  .rightcol{right:14px;left:14px;width:auto;bottom:14px;
+    flex-direction:row;align-items:flex-end;gap:8px}
+  .rightcol .panel{flex:1 1 auto;min-width:0}
+  .rightcol .pctl{flex:0 0 auto;padding:9px 11px}
+  .grp .gl,.crow>.gl{display:none}
+  /* one sideways scroller per row; the nested #layerseg just goes wide.
+     The right-edge fade is the only cue that there is more to scroll to —
+     without it the row just looks like it ends in a clipped button. */
+  .controls .crow{flex-wrap:nowrap;overflow-x:auto;gap:8px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+  .controls .crow::-webkit-scrollbar{display:none}
+  .grp,.seg{flex:none}
+  #layerseg{flex-wrap:nowrap;overflow:visible}
+  #layerseg button{flex:none}
+  /* legend: keep the ramp and its two end labels, drop the extra rows */
+  #legend .lrow2,#legend2 .lrow{display:none}
+  .panel .lt{margin-bottom:7px;font-size:10px}
+  #rank,#reglegend{max-height:22vh;overflow-y:auto}
+
+  /* country / compare panel → bottom sheet.
+     Driven by transform + visibility rather than display, so it can
+     actually slide in; the base rule's display:none would kill the
+     transition. */
+  .cpanel,.cmppanel{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;
+    display:block;visibility:hidden;z-index:20;
+    max-height:82vh;overflow-y:auto;overscroll-behavior:contain;
+    border-radius:18px 18px 0 0;border-left:0;border-right:0;border-bottom:0;
+    background:rgba(18,22,28,.975);
+    padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));
+    box-shadow:0 -16px 40px rgba(0,0,0,.55);
+    transform:translateY(100%);
+    transition:transform .26s cubic-bezier(.32,.72,0,1),visibility .26s}
+  #app.tl .cpanel,#app.tl.cmp .cmppanel{top:auto}
+  .cpanel.show,#app.cmp .cmppanel{visibility:visible;transform:translateY(0)}
+  /* grab handle for the swipe-to-dismiss gesture bound in app.js */
+  .cpanel::before,.cmppanel::before{content:"";display:block;
+    width:38px;height:4px;border-radius:2px;background:#39434f;margin:0 auto 12px}
+  .cpanel h3{font-size:22px}
+  .cpx{top:14px;right:16px;font-size:20px}
+  /* let the viewBox set the height: a fixed one that disagrees with the
+     aspect ratio would letterbox the drawing inside its own box */
+  #cpchart{height:auto}
+  .cpev{max-height:none}
+
+  .youare{left:14px;right:14px;bottom:auto;top:150px;transform:none;max-width:none;
+    flex-direction:column;align-items:stretch;gap:10px}
+  .yabtns{justify-content:flex-end}
 }
 
 /* Respect the OS "reduce motion" setting: kill decorative animation and

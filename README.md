@@ -22,6 +22,8 @@ An interactive data visualization exploring 30 years of internet adoption (1990�
 - **Highlight groups** — isolate the fastest, slowest, "leapfrog," and never-reached-50% countries with one click.
 - **Country tooltips and ranked leaderboard** — hover any country for its exact timeline (including its share online in the selected timelapse year); see a live top/bottom ranking as you filter.
 - **Clean mode** — hide all UI chrome for a distraction-free view of the map itself.
+- **Built for phones too** — below 820px the layout restacks into header / map / bottom band, and the country drill-down becomes a full-width bottom sheet you can swipe down to dismiss, with a chart that fills the width and reads out yearly values as you drag across it. The control rows scroll sideways instead of walling off the map, and the colour legend stays on screen.
+- **"Your country" entry point** — on a first visit the app names the country you're most likely in and states its headline figure ("Italy took 11 years to climb from 10% to 50% of people online"), one tap from its full drill-down. The guess comes from the browser's IANA time zone alone — no permission prompt, no geolocation API, no network call, nothing sent anywhere — and an unrecognised zone simply shows nothing rather than guessing wrong. Skipped entirely for anyone arriving on a shared deep link.
 - **Self-refreshing data** — a monthly GitHub Action reruns the entire pipeline against live upstream sources and commits whatever changed, with a sanity check that refuses to commit if a source looks broken (see [Keeping it live](#keeping-it-live) below). A quiet "Data refreshed \<month year\>" badge states exactly when that last happened.
 - **Estimated live counter** — "≈ N people online right now" in the header, extrapolated client-side from the last two real data years' growth rate to the current date and ticking up every second. Clearly labelled as an estimate, not a live feed — see the methodology note below.
 
@@ -39,6 +41,7 @@ data/cables.js         submarine cable routes + ready-for-service years (generat
 data/meta.js            "data refreshed" timestamp for the UI badge (generated)
 data/geo.js            topojson-id → ISO lookups, small-territory dots
 data/events.js         curated internet-history milestones
+data/tz.js             IANA time zone → ISO3, for the "your country" prompt (curated)
 scripts/build_data.py  regenerates adoption.js + metrics.js (OWID + World Bank)
 scripts/build_extras.py regenerates extras.js + region.js (Cable.co.uk, Ookla, World Bank, PeeringDB, Google, Access Now, Freedom House)
 scripts/build_cables.py regenerates cables.js (TeleGeography, live API)
@@ -80,6 +83,7 @@ for the animated effect. It's an honest estimate stated as one, not a feed.
 - Internet shutdown counts come from the [Access Now #KeepItOn STOP dataset](https://www.accessnow.org/campaign/keepiton/) (2016–2024, cumulative per country); Freedom on the Net scores are the current edition from [Freedom House](https://freedomhouse.org/report/freedom-net) (72 countries). Both refresh with `python3 scripts/build_extras.py`.
 - Internet exchange points and data-center facility counts come from the [PeeringDB](https://www.peeringdb.com/) API (1,311 exchanges and 5,857 facilities, live); native IPv6 adoption is Google's [per-country snapshot](https://www.google.com/intl/en/ipv6/statistics.html) (no history — refreshed daily upstream, pulled at build time). GDP per capita and total population (current US$ / headcount, full 1990+ history — the scatter view's flagship axis and its bubble size) are World Bank indicators `NY.GDP.PCAP.CD` and `SP.POP.TOTL`. Each country's World Bank region (the scatter view's bubble colour) comes from the same country-list call. All refreshed with `python3 scripts/build_extras.py`.
 - Historical events are hand-curated in `data/events.js`.
+- The time zone → country map in `data/tz.js` is hand-curated too, and deliberately partial: zones shared by several countries resolve to the most populous one, genuinely ambiguous zones are left out, and anything unlisted yields no prompt at all.
 - Country boundaries and centroids come from [world-atlas](https://github.com/topojson/world-atlas) via TopoJSON.
 
 ## Tech stack

@@ -1,0 +1,132 @@
+/* IANA time zone → ISO3 country, for the first-visit "your country" prompt.
+   Hand-curated (like data/events.js), not generated.
+
+   Why time zones: it needs no permission prompt, no geolocation API and no
+   network call — Intl.DateTimeFormat().resolvedOptions().timeZone is already
+   in the browser, and nothing leaves the page. The trade-off is coverage:
+   a zone that isn't listed here simply yields nothing and the prompt stays
+   hidden, which is the intended failure mode. Better silent than wrong.
+
+   Zones shared by several countries (e.g. Europe/Brussels covers only
+   Belgium, but Africa/Lagos is used by seven countries) are mapped to the
+   most populous user of that zone; a handful that are genuinely ambiguous
+   are left out on purpose. */
+window.TZ_ISO = {
+  /* ── Europe ───────────────────────────────────────────────────── */
+  "Europe/London": "GBR", "Europe/Dublin": "IRL", "Europe/Lisbon": "PRT",
+  "Atlantic/Azores": "PRT", "Atlantic/Madeira": "PRT", "Atlantic/Canary": "ESP",
+  "Europe/Madrid": "ESP", "Europe/Gibraltar": "GIB", "Europe/Andorra": "AND",
+  "Europe/Paris": "FRA", "Europe/Monaco": "MCO", "Europe/Brussels": "BEL",
+  "Europe/Amsterdam": "NLD", "Europe/Luxembourg": "LUX", "Europe/Berlin": "DEU",
+  "Europe/Busingen": "DEU", "Europe/Zurich": "CHE", "Europe/Vaduz": "LIE",
+  "Europe/Vienna": "AUT", "Europe/Rome": "ITA", "Europe/Vatican": "VAT",
+  "Europe/San_Marino": "SMR", "Europe/Malta": "MLT", "Europe/Copenhagen": "DNK",
+  "Europe/Oslo": "NOR", "Arctic/Longyearbyen": "NOR", "Europe/Stockholm": "SWE",
+  "Europe/Helsinki": "FIN", "Europe/Mariehamn": "FIN", "Europe/Tallinn": "EST",
+  "Europe/Riga": "LVA", "Europe/Vilnius": "LTU", "Europe/Warsaw": "POL",
+  "Europe/Prague": "CZE", "Europe/Bratislava": "SVK", "Europe/Budapest": "HUN",
+  "Europe/Ljubljana": "SVN", "Europe/Zagreb": "HRV", "Europe/Sarajevo": "BIH",
+  "Europe/Belgrade": "SRB", "Europe/Podgorica": "MNE", "Europe/Skopje": "MKD",
+  "Europe/Tirane": "ALB", "Europe/Athens": "GRC", "Europe/Bucharest": "ROU",
+  "Europe/Sofia": "BGR", "Europe/Chisinau": "MDA", "Europe/Kiev": "UKR",
+  "Europe/Kyiv": "UKR", "Europe/Uzhgorod": "UKR", "Europe/Zaporozhye": "UKR",
+  "Europe/Minsk": "BLR", "Europe/Moscow": "RUS", "Europe/Kaliningrad": "RUS",
+  "Europe/Samara": "RUS", "Europe/Volgograd": "RUS", "Europe/Saratov": "RUS",
+  "Europe/Astrakhan": "RUS", "Europe/Ulyanovsk": "RUS", "Europe/Kirov": "RUS",
+  "Asia/Yekaterinburg": "RUS", "Asia/Omsk": "RUS", "Asia/Novosibirsk": "RUS",
+  "Asia/Barnaul": "RUS", "Asia/Tomsk": "RUS", "Asia/Krasnoyarsk": "RUS",
+  "Asia/Novokuznetsk": "RUS", "Asia/Irkutsk": "RUS", "Asia/Chita": "RUS",
+  "Asia/Yakutsk": "RUS", "Asia/Vladivostok": "RUS", "Asia/Khandyga": "RUS",
+  "Asia/Ust-Nera": "RUS", "Asia/Magadan": "RUS", "Asia/Sakhalin": "RUS",
+  "Asia/Srednekolymsk": "RUS", "Asia/Kamchatka": "RUS", "Asia/Anadyr": "RUS",
+  "Europe/Istanbul": "TUR", "Europe/Guernsey": "GBR", "Europe/Jersey": "GBR",
+  "Europe/Isle_of_Man": "GBR", "Atlantic/Faroe": "FRO", "Atlantic/Reykjavik": "ISL",
+
+  /* ── Americas ─────────────────────────────────────────────────── */
+  "America/New_York": "USA", "America/Detroit": "USA", "America/Chicago": "USA",
+  "America/Denver": "USA", "America/Phoenix": "USA", "America/Los_Angeles": "USA",
+  "America/Anchorage": "USA", "America/Juneau": "USA", "America/Sitka": "USA",
+  "America/Nome": "USA", "America/Adak": "USA", "America/Boise": "USA",
+  "America/Indiana/Indianapolis": "USA", "America/Kentucky/Louisville": "USA",
+  "America/Menominee": "USA", "America/North_Dakota/Center": "USA",
+  "Pacific/Honolulu": "USA", "America/Puerto_Rico": "PRI", "Pacific/Guam": "GUM",
+  "America/Toronto": "CAN", "America/Vancouver": "CAN", "America/Edmonton": "CAN",
+  "America/Winnipeg": "CAN", "America/Halifax": "CAN", "America/St_Johns": "CAN",
+  "America/Regina": "CAN", "America/Whitehorse": "CAN", "America/Dawson_Creek": "CAN",
+  "America/Mexico_City": "MEX", "America/Tijuana": "MEX", "America/Monterrey": "MEX",
+  "America/Cancun": "MEX", "America/Merida": "MEX", "America/Chihuahua": "MEX",
+  "America/Hermosillo": "MEX", "America/Mazatlan": "MEX",
+  "America/Guatemala": "GTM", "America/Belize": "BLZ", "America/El_Salvador": "SLV",
+  "America/Tegucigalpa": "HND", "America/Managua": "NIC", "America/Costa_Rica": "CRI",
+  "America/Panama": "PAN", "America/Havana": "CUB", "America/Jamaica": "JAM",
+  "America/Port-au-Prince": "HTI", "America/Santo_Domingo": "DOM",
+  "America/Nassau": "BHS", "America/Barbados": "BRB", "America/Port_of_Spain": "TTO",
+  "America/Bogota": "COL", "America/Caracas": "VEN", "America/Guyana": "GUY",
+  "America/Paramaribo": "SUR", "America/Lima": "PER", "America/Quito": "ECU",
+  "Pacific/Galapagos": "ECU", "America/La_Paz": "BOL", "America/Asuncion": "PRY",
+  "America/Santiago": "CHL", "Pacific/Easter": "CHL", "America/Montevideo": "URY",
+  "America/Argentina/Buenos_Aires": "ARG", "America/Argentina/Cordoba": "ARG",
+  "America/Argentina/Mendoza": "ARG", "America/Argentina/Salta": "ARG",
+  "America/Argentina/Tucuman": "ARG", "America/Argentina/Ushuaia": "ARG",
+  "America/Sao_Paulo": "BRA", "America/Bahia": "BRA", "America/Fortaleza": "BRA",
+  "America/Recife": "BRA", "America/Belem": "BRA", "America/Manaus": "BRA",
+  "America/Cuiaba": "BRA", "America/Campo_Grande": "BRA", "America/Porto_Velho": "BRA",
+  "America/Boa_Vista": "BRA", "America/Rio_Branco": "BRA", "America/Noronha": "BRA",
+
+  /* ── Africa & Middle East ─────────────────────────────────────── */
+  "Africa/Casablanca": "MAR", "Africa/Algiers": "DZA", "Africa/Tunis": "TUN",
+  "Africa/Tripoli": "LBY", "Africa/Cairo": "EGY", "Africa/Khartoum": "SDN",
+  "Africa/Juba": "SSD", "Africa/Addis_Ababa": "ETH", "Africa/Asmara": "ERI",
+  "Africa/Djibouti": "DJI", "Africa/Mogadishu": "SOM", "Africa/Nairobi": "KEN",
+  "Africa/Kampala": "UGA", "Africa/Kigali": "RWA", "Africa/Bujumbura": "BDI",
+  "Africa/Dar_es_Salaam": "TZA", "Africa/Lusaka": "ZMB", "Africa/Harare": "ZWE",
+  "Africa/Maputo": "MOZ", "Africa/Lilongwe": "MWI", "Africa/Gaborone": "BWA",
+  "Africa/Windhoek": "NAM", "Africa/Johannesburg": "ZAF", "Africa/Maseru": "LSO",
+  "Africa/Mbabane": "SWZ", "Indian/Antananarivo": "MDG", "Indian/Mauritius": "MUS",
+  "Indian/Reunion": "REU", "Africa/Luanda": "AGO", "Africa/Kinshasa": "COD",
+  "Africa/Lubumbashi": "COD", "Africa/Brazzaville": "COG", "Africa/Libreville": "GAB",
+  "Africa/Malabo": "GNQ", "Africa/Douala": "CMR", "Africa/Bangui": "CAF",
+  "Africa/Ndjamena": "TCD", "Africa/Niamey": "NER", "Africa/Lagos": "NGA",
+  "Africa/Porto-Novo": "BEN", "Africa/Lome": "TGO", "Africa/Accra": "GHA",
+  "Africa/Abidjan": "CIV", "Africa/Ouagadougou": "BFA", "Africa/Bamako": "MLI",
+  "Africa/Dakar": "SEN", "Africa/Banjul": "GMB", "Africa/Bissau": "GNB",
+  "Africa/Conakry": "GIN", "Africa/Freetown": "SLE", "Africa/Monrovia": "LBR",
+  "Africa/Nouakchott": "MRT", "Atlantic/Cape_Verde": "CPV",
+  "Asia/Jerusalem": "ISR", "Asia/Hebron": "PSE", "Asia/Gaza": "PSE",
+  "Asia/Beirut": "LBN", "Asia/Damascus": "SYR", "Asia/Amman": "JOR",
+  "Asia/Baghdad": "IRQ", "Asia/Kuwait": "KWT", "Asia/Riyadh": "SAU",
+  "Asia/Bahrain": "BHR", "Asia/Qatar": "QAT", "Asia/Dubai": "ARE",
+  "Asia/Muscat": "OMN", "Asia/Aden": "YEM", "Asia/Tehran": "IRN",
+  "Asia/Yerevan": "ARM", "Asia/Baku": "AZE", "Asia/Tbilisi": "GEO",
+
+  /* ── Asia ─────────────────────────────────────────────────────── */
+  "Asia/Almaty": "KAZ", "Asia/Aqtobe": "KAZ", "Asia/Atyrau": "KAZ",
+  "Asia/Aqtau": "KAZ", "Asia/Qostanay": "KAZ", "Asia/Bishkek": "KGZ",
+  "Asia/Dushanbe": "TJK", "Asia/Tashkent": "UZB", "Asia/Samarkand": "UZB",
+  "Asia/Ashgabat": "TKM", "Asia/Kabul": "AFG", "Asia/Karachi": "PAK",
+  "Asia/Kolkata": "IND", "Asia/Calcutta": "IND", "Asia/Colombo": "LKA",
+  "Asia/Kathmandu": "NPL", "Asia/Thimphu": "BTN", "Asia/Dhaka": "BGD",
+  "Indian/Maldives": "MDV", "Asia/Yangon": "MMR", "Asia/Bangkok": "THA",
+  "Asia/Vientiane": "LAO", "Asia/Phnom_Penh": "KHM", "Asia/Ho_Chi_Minh": "VNM",
+  "Asia/Saigon": "VNM", "Asia/Shanghai": "CHN", "Asia/Urumqi": "CHN",
+  "Asia/Chongqing": "CHN", "Asia/Harbin": "CHN", "Asia/Hong_Kong": "HKG",
+  "Asia/Macau": "MAC", "Asia/Taipei": "TWN", "Asia/Seoul": "KOR",
+  "Asia/Pyongyang": "PRK", "Asia/Tokyo": "JPN", "Asia/Ulaanbaatar": "MNG",
+  "Asia/Hovd": "MNG", "Asia/Manila": "PHL", "Asia/Kuala_Lumpur": "MYS",
+  "Asia/Kuching": "MYS", "Asia/Singapore": "SGP", "Asia/Brunei": "BRN",
+  "Asia/Jakarta": "IDN", "Asia/Pontianak": "IDN", "Asia/Makassar": "IDN",
+  "Asia/Jayapura": "IDN", "Asia/Dili": "TLS",
+
+  /* ── Oceania ──────────────────────────────────────────────────── */
+  "Australia/Sydney": "AUS", "Australia/Melbourne": "AUS", "Australia/Brisbane": "AUS",
+  "Australia/Perth": "AUS", "Australia/Adelaide": "AUS", "Australia/Hobart": "AUS",
+  "Australia/Darwin": "AUS", "Australia/Canberra": "AUS", "Australia/Broken_Hill": "AUS",
+  "Australia/Lord_Howe": "AUS", "Pacific/Auckland": "NZL", "Pacific/Chatham": "NZL",
+  "Pacific/Port_Moresby": "PNG", "Pacific/Bougainville": "PNG",
+  "Pacific/Guadalcanal": "SLB", "Pacific/Efate": "VUT", "Pacific/Noumea": "NCL",
+  "Pacific/Fiji": "FJI", "Pacific/Tongatapu": "TON", "Pacific/Apia": "WSM",
+  "Pacific/Pago_Pago": "ASM", "Pacific/Tarawa": "KIR", "Pacific/Majuro": "MHL",
+  "Pacific/Palau": "PLW", "Pacific/Nauru": "NRU", "Pacific/Funafuti": "TUV",
+  "Pacific/Port_Vila": "VUT", "Pacific/Tahiti": "PYF", "Pacific/Fakaofo": "TKL",
+  "Pacific/Rarotonga": "COK", "Pacific/Norfolk": "AUS"
+};

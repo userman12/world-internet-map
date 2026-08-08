@@ -134,6 +134,23 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .btn.reset{color:#7d8794}
 .btn.reset:hover{color:var(--ink);border-color:#3a4552}
 
+/* ── question chips ────────────────────────────────────────────────────
+   the way into the data for anyone who doesn't already know what a layer
+   called "Leapfrog" would show them. Sits above the layer row, styled
+   lighter than the real controls so it reads as a prompt, not a filter. */
+.qrow{align-items:flex-start}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.qchip{background:none;border:1px dashed #39434f;color:var(--muted);
+  padding:6px 11px;border-radius:999px;font:inherit;font-size:12px;font-weight:500;
+  cursor:pointer;white-space:nowrap;transition:.15s}
+.qchip:hover{color:var(--ink);border-color:var(--accent);border-style:solid}
+.qchip.on{color:#04201d;background:var(--accent);border-color:var(--accent);
+  border-style:solid;font-weight:600}
+/* the finding the question was asked to reveal — only present once asked */
+.qcap{display:none;font-size:11.5px;line-height:1.5;color:var(--muted);
+  border-left:2px solid var(--accent);padding:1px 0 1px 9px;max-width:min(600px,50vw)}
+.qcap.show{display:block}
+
 .panel{background:rgba(22,27,34,.86);backdrop-filter:blur(6px);
   border:1px solid var(--line);border-radius:12px;padding:14px 16px;width:236px}
 .panel .lt{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;font-weight:600}
@@ -554,6 +571,11 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
     mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
   .controls .crow::-webkit-scrollbar{display:none}
   .grp,.seg{flex:none}
+  /* the question row scrolls sideways with the others rather than wrapping
+     into six stacked lines that would swallow the map */
+  .qchips{flex-wrap:nowrap;flex:none}
+  .qchip{flex:none}
+  .qcap{max-width:none;padding-right:2px}
   #layerseg{flex-wrap:nowrap;overflow:visible}
   #layerseg button{flex:none}
   /* legend: keep the ramp and its two end labels, drop the extra rows */

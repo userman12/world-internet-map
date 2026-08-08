@@ -463,8 +463,18 @@ function padDomain(ext,log){
   let[lo,hi]=ext;
   if(lo==null||hi==null)return[0,1];
   if(lo===hi){lo-=Math.abs(lo)*.1||1;hi+=Math.abs(hi)*.1||1;}
+  if(log){
+    // these axes are drawn with scaleSymlog. Padding one linearly subtracts a
+    // slice of the *full* range from the low end, which for GDP per capita
+    // (≈$300 to ≈$120k) lands well below zero and gets clamped to 0 — and a
+    // symlog domain that starts at 0 squeezes every real value into the right
+    // half of the plot. Pad by a ratio so the floor stays near the smallest
+    // value actually present.
+    const f=1.18;
+    return[lo>0?lo/f:lo,hi>0?hi*f:hi];
+  }
   const pad=(hi-lo)*.08;
-  return[log?Math.max(0,lo-pad):lo-pad,hi+pad];
+  return[lo-pad,hi+pad];
 }
 function scatterPoints(yr){
   const xa=AXES[scX],ya=AXES[scY],out=[];
@@ -483,18 +493,42 @@ function scTipHtml(d){
     +(d.pop!=null?`<div class="g"><span>Population</span><b>${Math.round(d.pop).toLocaleString()}</b></div>`:"")
     +(d.region?`<div class="g"><span>Region</span><b style="font-weight:500">${d.region}</b></div>`:"");
 }
-function fitScatter(){
-  scatterSvg.attr("viewBox",`0 0 ${W} ${H}`);
-  scXscale.range([scMargin.left,W-scMargin.right]);
-  scYscale.range([H-scMargin.bottom,scMargin.top]);
-  scXLbl.attr("x",(scMargin.left+W-scMargin.right)/2).attr("y",H-38);
+/* The scatter draws under the floating chrome, so a fixed bottom margin
+   means whatever the control panel and the legend happen to be tall enough
+   to cover is simply lost — and the panel's height changes with the layer,
+   the question caption and the viewport. Measure the chrome and keep the
+   plot above it. In clean mode there is no chrome to avoid. */
+function syncScatterMargin(){
+  const base=160;
+  if(app.classed("clean")){scMargin.bottom=base;return;}
+  let top=Infinity;
+  document.querySelectorAll("#filters,.rightcol").forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.height)top=Math.min(top,r.top);
+  });
+  scMargin.bottom=top===Infinity?base:Math.max(base,Math.round(H-top+14));
+}
+// the bottom margin moves with the chrome, so the axis labels have to be
+// placed against the current margin every time it is recomputed — not once
+// per resize. A label pinned to the viewport floor would sit under the panel.
+function placeScatterLabels(){
+  scXLbl.attr("x",(scMargin.left+W-scMargin.right)/2).attr("y",H-scMargin.bottom+44);
   scYLbl.attr("x",-(H-scMargin.top-scMargin.bottom)/2-scMargin.top).attr("y",22)
     .attr("transform","rotate(-90)");
   scCountTxt.attr("x",W-scMargin.right).attr("y",scMargin.top-16).attr("text-anchor","end");
+}
+function fitScatter(){
+  syncScatterMargin();
+  scatterSvg.attr("viewBox",`0 0 ${W} ${H}`);
+  scXscale.range([scMargin.left,W-scMargin.right]);
+  scYscale.range([H-scMargin.bottom,scMargin.top]);
+  placeScatterLabels();
   renderScatter(false);
 }
 function renderScatter(anim){
   if(view!=="scatter")return;
+  syncScatterMargin();
+  placeScatterLabels();
   const yr=year!=null?year:END;
   const pts=scatterPoints(yr);
   scXscale=(AXES[scX].log?d3.scaleSymlog():d3.scaleLinear())
@@ -577,8 +611,8 @@ function renderRace(anim){
   const tv=anim?merged.select(".rc-val").transition().duration(420):merged.select(".rc-val");
   tv.attr("x",d=>xScale(d.v)+10).attr("y",rowH/2).attr("dy",".33em").text(d=>L.fmt(d.v));
 }
-d3.select("#xaxis").on("change",function(){scX=this.value;renderScatter(true);syncURL();});
-d3.select("#yaxis").on("change",function(){scY=this.value;renderScatter(true);syncURL();});
+d3.select("#xaxis").on("change",function(){clearQ();scX=this.value;renderScatter(true);syncURL();});
+d3.select("#yaxis").on("change",function(){clearQ();scY=this.value;renderScatter(true);syncURL();});
 populateAxisSelects();
 
 /* below this width the layout restacks into header / map / bottom band —
@@ -898,6 +932,7 @@ d3.selectAll("#modeswitch button").on("click",function(){
   const m=this.dataset.mode;
   if(m==="story"){enterStory();return;}   // story is a full takeover, not a persistent app mode
   if(m===appMode)return;
+  clearQ();
   d3.selectAll("#modeswitch button").classed("on",false);d3.select(this).classed("on",true);
   setAppMode(m);
 });
@@ -1030,6 +1065,7 @@ d3.select("#vwprev").on("click",()=>stepView(-1));
 d3.select("#vwnext").on("click",()=>stepView(1));
 d3.selectAll("#viewseg button").on("click",function(){
   const v=this.dataset.v;if(v===view)return;
+  clearQ();
   d3.selectAll("#viewseg button").classed("on",false);d3.select(this).classed("on",true);
   d3.select("#vwcur").text(VIEW_LABELS[v]);
   view=v;
@@ -1115,6 +1151,7 @@ svg.call(zoomBeh).on("dblclick.zoom",null);
 function resetZoom(){svg.transition().duration(300).call(zoomBeh.transform,d3.zoomIdentity);}
 d3.selectAll("#layerseg button").on("click",function(){
   const l=this.dataset.l;if(l===layer)return;
+  clearQ();
   d3.selectAll("#layerseg button").classed("on",false);d3.select(this).classed("on",true);
   layer=l;
   const speedOn=layer==="speed",altView=view==="scatter"||view==="race";
@@ -1145,17 +1182,122 @@ d3.selectAll("#thresh button").on("click",function(){
   if(year!=null)setYear(year,false);
   if(panelIso)renderPanel();syncURL();});
 d3.selectAll(".btn[data-h]").on("click",function(){
+  clearQ();
   const h=this.dataset.h;highlight=(highlight===h)?null:h;
   d3.selectAll(".btn[data-h]").classed("on",false);if(highlight)d3.select(this).classed("on",true);
   if(year!=null)exitTimelapse();
   buildLabels();buildRank();redraw();paint(true);syncURL();});
-d3.select("#reset").on("click",()=>{highlight=null;exitTimelapse();closePanel();resetZoom();
+d3.select("#reset").on("click",()=>{clearQ();highlight=null;exitTimelapse();closePanel();resetZoom();
   d3.selectAll(".btn[data-h]").classed("on",false);
   buildLabels();buildRank();redraw();paint(true);syncURL();});
 addEventListener("resize",()=>{if(loaded)fit();resetZoom();updateTlPos();
   // the panel chart is sized from its container, which just changed
   if(panelIso)renderPanel();
   if(appMode==="compare")renderCompare();});
+
+/* ── questions ─────────────────────────────────────────────────────────
+   Thirteen layers named "Momentum" and "Leapfrog" only invite a click from
+   someone already told why they matter. These ask the question the layer
+   answers, and set every control needed to answer it in one go.
+
+   Each preset drives the *real* controls by synthesising clicks on them,
+   exactly as applyURLState() does — so the URL, the aria-pressed mirroring
+   and the keyboard shortcuts all stay consistent for free, and there is no
+   second source of truth about what the map is showing.
+
+   Every `cap` states a figure computed from the loaded data (checked against
+   the app's own metValueAt/gapOf at the time of writing). If a refresh moves
+   the numbers, these lines go stale — they are curated copy, like events.js. */
+const QUESTIONS=[
+  {id:"race",q:"Who raced, and who stalled?",
+   layer:"speed",view:"flat",
+   cap:"Colour = years from 10% to 50% online. The median country took 8; South Korea took 2, Egypt 15."},
+  {id:"rich",q:"Did the latecomers catch up?",
+   view:"scatter",ax:"gdp",ay:"speed",
+   cap:"Each bubble is a country: income across, years to half online up. The fastest climbs were the rich ones — the long stalls are middle-income."},
+  {id:"leap",q:"Who skipped the wires?",
+   layer:"lfr",view:"flat",
+   cap:"Mobile subscriptions per fixed-broadband line. Fiji runs about 319 phones per wire; Guinea-Bissau, Kuwait and Tanzania all top 150."},
+  {id:"price",q:"Where does 1GB cost most?",
+   layer:"price",view:"flat",
+   cap:"Zimbabwe: $43.75 for a gigabyte of mobile data. Israel: $0.02. The same gigabyte, two thousand times the price."},
+  {id:"shut",q:"Where was it switched off?",
+   layer:"shut",view:"flat",
+   cap:"Recorded shutdowns since 2016, cumulative. 92 countries have at least one; India alone accounts for 857."},
+  {id:"now",q:"Who is climbing fastest now?",
+   layer:"mom",view:"flat",
+   cap:"Percentage points of population gained in the latest year: Dominican Republic +6.4, Vietnam +6.1, India +4.7."}
+];
+let activeQ=null;
+// askQ drives the very controls whose handlers clear the active question, so
+// it raises this while it works: those clicks are the question, not a user
+// overriding it
+let applyingQ=false;
+// click a control only when it isn't already in the wanted state — the real
+// handlers early-return on no-ops, but the highlight buttons *toggle*, so
+// clicking one that is already on would switch it back off
+function pressOnce(sel){
+  const b=document.querySelector(sel);
+  if(b&&!b.classList.contains("on"))b.click();
+}
+function setQCap(text){
+  const el=document.getElementById("qcap");
+  el.textContent=text||"";
+  el.classList.toggle("show",!!text);
+  updateTlPos();          // the panel just changed height
+}
+// any manual change to what the map shows means the caption no longer
+// describes it — drop the question rather than leave a stale claim on screen
+function clearQ(){
+  if(applyingQ||!activeQ)return;
+  activeQ=null;
+  d3.selectAll("#qchips button").classed("on",false).attr("aria-pressed","false");
+  setQCap("");
+}
+function askQ(qid){
+  const Q=QUESTIONS.find(x=>x.id===qid);if(!Q)return;
+  if(activeQ===qid){clearQ();return;}          // pressing it again clears it
+  applyingQ=true;
+  // a question describes the whole map, so it takes the app out of compare
+  // mode and out of any mid-timelapse year first
+  if(appMode!=="explore")pressOnce('#modeswitch button[data-mode="explore"]');
+  if(year!=null)exitTimelapse();
+  if(Q.layer)pressOnce(`#layerseg button[data-l="${Q.layer}"]`);
+  if(Q.view)pressOnce(`#viewseg button[data-v="${Q.view}"]`);
+  if(Q.ax){scX=Q.ax;d3.select("#xaxis").property("value",Q.ax);}
+  if(Q.ay){scY=Q.ay;d3.select("#yaxis").property("value",Q.ay);}
+  if(Q.ax||Q.ay){renderScatter(true);}
+  // highlight is cleared by the layer handler whenever the layer isn't
+  // "speed", so it has to be applied after the layer, never before
+  if(Q.hi)pressOnce(`.btn[data-h="${Q.hi}"]`);
+  else if(highlight){highlight=null;d3.selectAll(".btn[data-h]").classed("on",false);
+    buildLabels();buildRank();redraw();paint(true);}
+  applyingQ=false;
+  activeQ=qid;
+  const chips=d3.selectAll("#qchips button")
+    .classed("on",function(){return this.dataset.q===qid;})
+    .attr("aria-pressed",function(){return this.dataset.q===qid?"true":"false";});
+  // on mobile the row is a sideways scroller, so the chip that was just
+  // chosen can sit off-screen — pull it into view or nothing looks selected
+  const on=chips.filter(function(){return this.dataset.q===qid;}).node();
+  const row=document.getElementById("qrow");
+  if(on&&row&&row.scrollWidth>row.clientWidth){
+    const c=on.getBoundingClientRect(),r=row.getBoundingClientRect(),pad=12;
+    let d=0;
+    if(c.left<r.left+pad)d=c.left-r.left-pad;
+    else if(c.right>r.right-pad)d=c.right-r.right+pad;
+    if(d)row.scrollTo({left:row.scrollLeft+d,behavior:REDUCE_MOTION?"auto":"smooth"});
+  }
+  setQCap(Q.cap);
+  syncURL();
+}
+(function buildQuestions(){
+  d3.select("#qchips").selectAll("button").data(QUESTIONS).join("button")
+    .attr("class","qchip").attr("type","button")
+    .attr("data-q",d=>d.id).attr("aria-pressed","false")
+    .text(d=>d.q)
+    .on("click",(e,d)=>askQ(d.id));
+})();
 
 /* ── shareable URL state ──────────────────────────────────────────────
    every meaningful control writes itself into the query string, and the
@@ -1187,6 +1329,7 @@ function syncURL(){
       if(scY!=="net")p.set("ay",scY);
     }
     if(year!=null)p.set("y",year);
+    if(activeQ)p.set("q",activeQ);
     if(appMode!=="explore")p.set("mode",appMode);
     if(appMode==="compare"){
       if(cmpSet.length)p.set("c",cmpSet.join(","));
@@ -1214,6 +1357,11 @@ function applyURLState(){
   if(p.get("cab")==="1"){const cb=document.getElementById("cablesbtn");
     if(cb&&!cb.classList.contains("on"))cb.click();}
   seg("#viewseg","v",p.get("v"));   // last: scatter/flat chrome reads the layer set above
+  // a question re-applies its own layer/view on top of the above, which is
+  // the same state syncURL just wrote — skipped in compare mode, which a
+  // question would otherwise force back to explore
+  const qq=p.get("q");
+  if(qq&&p.get("mode")!=="compare"&&QUESTIONS.some(x=>x.id===qq))askQ(qq);
   const yq=+p.get("y");
   if(yq>=START&&yq<=END){enterTimelapse();setYear(yq,false);pausePlay();}
   if(p.get("mode")==="compare"){

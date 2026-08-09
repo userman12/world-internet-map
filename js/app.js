@@ -776,8 +776,12 @@ function renderPanel(){
       svgP.append("circle").attr("cx",cpX(p.yr)).attr("cy",cpY(p.v)).attr("r",3.2)
         .attr("fill","#17b8a6").attr("stroke","#0e1116").attr("stroke-width",1.2);});
   }
-  // national events: amber markers pinned to the internet line
-  const evs=EVENTS.filter(e=>e.iso&&e.iso.includes(panelIso));
+  // national events: amber markers pinned to the internet line.
+  // Sorted, because events.js is grouped by country rather than by year —
+  // invisible while a country had one or two, but the list reads as a
+  // timeline and has to run in order.
+  const evs=EVENTS.filter(e=>e.iso&&e.iso.includes(panelIso))
+    .slice().sort((a,b)=>a.y-b.y);
   evs.forEach(e=>{
     const p=series.net&&series.net.find(p=>p.yr===e.y);
     svgP.append("circle").attr("cx",cpX(e.y)).attr("cy",p?cpY(p.v):CPH-CPM.b).attr("r",3.4)
@@ -853,14 +857,25 @@ bindSheetDrag(document.getElementById("cpanel"),closePanel);
    panel's SVG. An SVG rasterised through an <img> cannot reach the page's
    stylesheets or its webfonts, so every label would silently fall back to a
    system serif; canvas text uses the fonts the document has already loaded. */
+/* Restore from a label cached on the element, not from whatever it read at
+   click time: a second click inside the confirmation window would otherwise
+   capture "Copied" as the original and leave it there for good. The pending
+   timer is cleared for the same reason. */
+const _flashTimers=new WeakMap();
 function flashBtn(el,msg){
-  const b=d3.select(el),old=b.text();
+  const b=d3.select(el);
+  if(el.dataset.label==null)el.dataset.label=b.text();
+  clearTimeout(_flashTimers.get(el));
   b.text(msg).classed("ok",true);
-  setTimeout(()=>b.text(old).classed("ok",false),1400);
+  _flashTimers.set(el,setTimeout(()=>{
+    b.text(el.dataset.label).classed("ok",false);
+    _flashTimers.delete(el);
+  },1400));
 }
 function copyLink(el){
   const url=location.href;
-  const done=()=>flashBtn(el,"Copied");
+  // the icon button is a fixed 44px square — a word does not fit in it
+  const done=()=>flashBtn(el,el.classList.contains("icobtn")?"✓":"Copied");
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(url).then(done,()=>fallback());
   }else fallback();
@@ -870,7 +885,8 @@ function copyLink(el){
     ta.value=url;ta.setAttribute("readonly","");
     ta.style.cssText="position:fixed;top:-1000px;opacity:0";
     document.body.appendChild(ta);ta.select();
-    try{document.execCommand("copy");done();}catch(e){flashBtn(el,"Press ⌘C");}
+    try{document.execCommand("copy");done();}
+    catch(e){flashBtn(el,el.classList.contains("icobtn")?"✕":"Press ⌘C");}
     document.body.removeChild(ta);
   }
 }

@@ -843,6 +843,143 @@ function bindSheetDrag(el,onClose){
 }
 bindSheetDrag(document.getElementById("cpanel"),closePanel);
 
+/* ── share: a link, and a card ─────────────────────────────────────────
+   syncURL() has always kept the whole view in the query string, but nothing
+   in the UI said so — the state was shareable and invisible. This surfaces
+   it, and adds the one artefact worth handing to someone who isn't going to
+   click a link: a country's curve as an image.
+
+   The card is drawn straight onto a canvas rather than serialised from the
+   panel's SVG. An SVG rasterised through an <img> cannot reach the page's
+   stylesheets or its webfonts, so every label would silently fall back to a
+   system serif; canvas text uses the fonts the document has already loaded. */
+function flashBtn(el,msg){
+  const b=d3.select(el),old=b.text();
+  b.text(msg).classed("ok",true);
+  setTimeout(()=>b.text(old).classed("ok",false),1400);
+}
+function copyLink(el){
+  const url=location.href;
+  const done=()=>flashBtn(el,"Copied");
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done,()=>fallback());
+  }else fallback();
+  // execCommand path for browsers that refuse the async clipboard API
+  function fallback(){
+    const ta=document.createElement("textarea");
+    ta.value=url;ta.setAttribute("readonly","");
+    ta.style.cssText="position:fixed;top:-1000px;opacity:0";
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");done();}catch(e){flashBtn(el,"Press ⌘C");}
+    document.body.removeChild(ta);
+  }
+}
+
+const CARD_W=1200,CARD_H=630;
+function drawCard(iso){
+  const d=DATA[iso];if(!d)return null;
+  const s=Math.min(3,Math.max(2,Math.round(devicePixelRatio||1)+1));
+  const cv=document.createElement("canvas");
+  cv.width=CARD_W*s;cv.height=CARD_H*s;
+  const c=cv.getContext("2d");
+  c.scale(s,s);
+  const INK="#e8edf4",MUTED="#9aa4b2",DIM="#5c6572",LINE="#232a33";
+
+  c.fillStyle="#0e1116";c.fillRect(0,0,CARD_W,CARD_H);
+  // the same teal wash the app uses behind the globe, so the card reads as
+  // part of the same object rather than a generic export
+  const gr=c.createRadialGradient(CARD_W*0.78,-80,40,CARD_W*0.78,-80,760);
+  gr.addColorStop(0,"rgba(23,184,166,.16)");gr.addColorStop(1,"rgba(23,184,166,0)");
+  c.fillStyle=gr;c.fillRect(0,0,CARD_W,CARD_H);
+
+  const M={l:72,r:72,t:64};
+  c.fillStyle="#17b8a6";c.font="600 15px Inter,system-ui,sans-serif";
+  c.letterSpacing="3px";
+  c.fillText("30 YEARS OF THE INTERNET · 1990–2024",M.l,M.t);
+  c.letterSpacing="0px";
+
+  c.fillStyle=INK;c.font='600 58px Fraunces,Georgia,serif';
+  c.fillText(d.name,M.l,M.t+70);
+
+  // headline: the figure this whole project is about
+  const tgt=mode==="g50"?50:40,g=gapOf(d),yc=ycOf(d);
+  let head,sub;
+  if(g!=null){head=g+(g===1?" year":" years")+" from 10% to "+tgt+"% online";
+              sub=d.y10+" → "+yc+" · now "+(d.latest!=null?fmt1(d.latest)+"%":"—")+" online";}
+  else if(d.y10!=null){head="Crossed 10% in "+d.y10+", still under "+tgt+"%";
+              sub="now "+(d.latest!=null?fmt1(d.latest)+"%":"—")+" online";}
+  else{head="Never reached 10% online";sub="";}
+  c.fillStyle="#17b8a6";c.font="600 30px Inter,system-ui,sans-serif";
+  c.fillText(head,M.l,M.t+124);
+  c.fillStyle=MUTED;c.font="400 20px Inter,system-ui,sans-serif";
+  c.fillText(sub,M.l,M.t+160);
+
+  // chart
+  const px={l:M.l,r:CARD_W-M.r,t:270,b:CARD_H-104};
+  const series={};
+  ["net","mobile","bband"].forEach(k=>{
+    const a=[];
+    for(let y=START;y<=END;y++){const v=metValueAt(k,iso,y);if(v!=null)a.push({y,v});}
+    if(a.length)series[k]=a;
+  });
+  const ymax=Math.max(100,...Object.values(series).flat().map(p=>p.v));
+  const X=y=>px.l+(y-START)/(END-START)*(px.r-px.l);
+  const Y=v=>px.b-Math.min(v,ymax)/ymax*(px.b-px.t);
+  const ticks=ymax>150?[0,100,200]:(ymax>100?[0,50,100,150]:[0,50,100]);
+  c.strokeStyle=LINE;c.lineWidth=1;c.fillStyle=DIM;
+  c.font="400 15px Inter,system-ui,sans-serif";
+  ticks.forEach(v=>{if(v>ymax)return;
+    c.beginPath();c.moveTo(px.l,Y(v));c.lineTo(px.r,Y(v));c.stroke();
+    c.textAlign="right";c.fillText(String(v),px.l-12,Y(v)+5);});
+  c.textAlign="left";
+  [[START,"left"],[2007,"center"],[END,"right"]].forEach(([y,al])=>{
+    c.textAlign=al;c.fillText(String(y),X(y),px.b+28);});
+  c.textAlign="left";
+  c.lineJoin="round";c.lineCap="round";
+  [["bband",LC.bband,3],["mobile",LC.mobile,3],["net",LC.net,4.5]].forEach(([k,col,lw])=>{
+    const a=series[k];if(!a)return;
+    c.strokeStyle=col;c.lineWidth=lw;c.beginPath();
+    a.forEach((p,i)=>i?c.lineTo(X(p.y),Y(p.v)):c.moveTo(X(p.y),Y(p.v)));
+    c.stroke();
+  });
+  // mark the two crossings the headline quotes
+  if(series.net)[[d.y10],[yc]].forEach(([yr])=>{
+    if(yr==null)return;const p=series.net.find(p=>p.y===yr);if(!p)return;
+    c.fillStyle="#17b8a6";c.strokeStyle="#0e1116";c.lineWidth=3;
+    c.beginPath();c.arc(X(yr),Y(p.v),7,0,Math.PI*2);c.fill();c.stroke();});
+
+  // legend + source
+  let lx=M.l;
+  c.font="400 16px Inter,system-ui,sans-serif";
+  [["Online %",LC.net],["Mobile /100",LC.mobile],["Broadband /100",LC.bband]].forEach(([t,col])=>{
+    c.fillStyle=col;c.fillRect(lx,CARD_H-58,20,4);
+    c.fillStyle=MUTED;c.fillText(t,lx+28,CARD_H-51);
+    lx+=c.measureText(t).width+62;});
+  c.fillStyle=DIM;c.font="400 15px Inter,system-ui,sans-serif";
+  c.textAlign="right";
+  c.fillText("Our World in Data / ITU · userman12.github.io/internet-adoption-map",
+             CARD_W-M.r,CARD_H-51);
+  c.textAlign="left";
+  return cv;
+}
+function downloadCard(el){
+  if(!panelIso)return;
+  const cv=drawCard(panelIso);
+  if(!cv)return;
+  const name=(DATA[panelIso].name||panelIso).toLowerCase().replace(/[^a-z0-9]+/g,"-");
+  cv.toBlob(bl=>{
+    if(!bl){flashBtn(el,"Failed");return;}
+    const u=URL.createObjectURL(bl),a=document.createElement("a");
+    a.href=u;a.download="internet-adoption-"+name+".png";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(u),4000);
+    flashBtn(el,"Saved");
+  },"image/png");
+}
+d3.select("#cpcopy").on("click",function(){copyLink(this);});
+d3.select("#cpcard").on("click",function(){downloadCard(this);});
+d3.select("#sharebtn").on("click",function(){copyLink(this);});
+
 /* ── Compare mode ──────────────────────────────────────────────────────
    pick 2–4 countries (click them on the map), overlay one metric's curve
    for each, and read a head-to-head that follows the timelapse cursor.

@@ -449,6 +449,11 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .cplegend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .cpev{margin-top:9px;border-top:1px solid var(--line);padding-top:7px;max-height:16vh;overflow:auto}
 .cpev:empty{display:none}
+.cpshare{display:flex;gap:8px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.cpshare .btn{flex:1;padding:7px 10px;font-size:11.5px;text-align:center}
+/* confirmation is the label itself changing — no toast, nothing to dismiss */
+.btn.ok{color:#04201d;background:var(--accent);border-color:var(--accent);font-weight:600}
+#sharebtn{font-size:15px}
 .cpe{display:flex;gap:9px;font-size:11.5px;color:var(--ink);padding:2.5px 0}
 .cpe span{color:#e6b34a;font-weight:600;font-variant-numeric:tabular-nums}
 

@@ -1439,7 +1439,15 @@ const EX=window.EXTRAS||{};
 const STORY_PICKS=[
   {iso:"USA",flag:"🇺🇸",tag:"Where it began",hook:"Where the internet was born — from ARPANET to the dot-com boom and the smartphone age."},
   {iso:"CHN",flag:"🇨🇳",tag:"World's largest",hook:"A billion people online, on its own terms — a walled garden that became the world's largest."},
-  {iso:"KOR",flag:"🇰🇷",tag:"Fastest sprint",hook:"The fastest sprint to half online ever recorded — from wired to world-leading in a decade."}
+  {iso:"KOR",flag:"🇰🇷",tag:"Fastest sprint",hook:"The fastest sprint to half online ever recorded — from wired to world-leading in a decade."},
+  // Mexico is here as Korea's counterweight: the two crossed 10% online within
+  // three years of each other and then diverged by eleven. Read side by side
+  // they are the whole argument of this project.
+  {iso:"MEX",flag:"🇲🇽",tag:"The long stall",hook:"Connected an elite early, then took thirteen years to bring the rest of the country online."},
+  {iso:"IND",flag:"🇮🇳",tag:"Elite first",hook:"The world's software back office decades before most Indians were online — then data got almost free."},
+  {iso:"BRA",flag:"🇧🇷",tag:"Social from the start",hook:"Took to social networks earlier and harder than almost anywhere, and wrote the net's rules into law."},
+  {iso:"EST",flag:"🇪🇪",tag:"The digital state",hook:"Put the state itself online — schools, taxes, elections, even residency for people who never arrive."},
+  {iso:"KEN",flag:"🇰🇪",tag:"Banked by phone",hook:"Reached people through the handset rather than the wire, and built a tech economy on it."}
 ];
 const STORY_PICK={};STORY_PICKS.forEach(p=>STORY_PICK[p.iso]=p);
 const STORY_SEC=document.getElementById("story");
@@ -1465,10 +1473,13 @@ function tweenProj(toScale,toTr,toRot,dur,done){
 }
 function buildStoryCards(){
   const box=document.getElementById("storycards");
-  box.innerHTML=STORY_PICKS.map(p=>{
+  box.innerHTML=STORY_PICKS.map((p,i)=>{
     const nm=DATA[p.iso]?DATA[p.iso].name:p.iso;
-    return `<button class="storycard" data-iso="${p.iso}">
+    // stagger the rise animation off the index — nth-child rules only covered
+    // the original three and left every later card arriving at once
+    return `<button class="storycard" data-iso="${p.iso}" style="animation-delay:${(i*0.06).toFixed(2)}s">
       <div class="scflag">${p.flag}</div><b>${nm}</b>
+      <div class="sctag">${p.tag}</div>
       <div class="sch">${p.hook}</div></button>`;}).join("");
   box.querySelectorAll(".storycard").forEach(b=>
     b.addEventListener("click",()=>chooseStory(b.dataset.iso)));

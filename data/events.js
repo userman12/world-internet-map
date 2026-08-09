@@ -23,11 +23,11 @@ window.EVENTS=[
 {y:2003,t:"Voice goes online",d:"Skype launches; MySpace kicks off mainstream social networking."},
 {y:2003,t:"SARS and the e-commerce seed",d:"With China locked down by SARS, Taobao launches — online shopping takes root.",iso:["CHN"]},
 {y:2004,t:"The social web",d:"Facebook is founded and Gmail launches — the Web 2.0 era begins."},
-{y:2004,t:"Brazil falls for Orkut",d:"Google's Orkut becomes a Brazilian obsession — the global south's first mass social-network craze.",iso:["BRA"]},
+{y:2004,t:"Brazil falls for Orkut",d:"Google's Orkut becomes a Brazilian obsession — the global south's first mass social-network craze.",iso:["BRA"],city:"São Paulo",at:[-46.63,-23.55]},
 {y:2005,t:"YouTube launches",d:"Video becomes something anyone can publish."},
 {y:2006,t:"Twitter & the cloud",d:"Twitter launches; Amazon Web Services opens utility cloud computing."},
 {y:2007,t:"iPhone launches",d:"The smartphone era begins — the phone becomes the world's main door to the internet."},
-{y:2007,t:"Kenya invents mobile money",d:"M-Pesa turns the simplest phone into a bank account, years before the smartphone wave reaches Africa.",iso:["KEN"]},
+{y:2007,t:"Kenya invents mobile money",d:"M-Pesa turns the simplest phone into a bank account, years before the smartphone wave reaches Africa.",iso:["KEN"],city:"Nairobi",at:[36.82,-1.29]},
 {y:2008,t:"Android arrives",d:"The first Android phone ships and app stores open, setting up the low-cost smartphone wave."},
 {y:2008,t:"China takes the lead",d:"China overtakes the United States as the world's largest online population.",iso:["CHN"]},
 {y:2009,t:"4G switches on",d:"The world's first LTE networks go live in Stockholm and Oslo.",iso:["SWE","NOR"]},
@@ -42,7 +42,7 @@ window.EVENTS=[
 {y:2014,t:"Four in ten online",d:"Global internet use passes 40% of humanity."},
 {y:2014,t:"Messaging consolidates",d:"Facebook buys WhatsApp for $19 billion — chat becomes the world's default app."},
 {y:2015,t:"A development goal",d:"The UN's Sustainable Development Goals call for universal, affordable internet access."},
-{y:2016,t:"India's Jio shock",d:"Reliance Jio launches 4G with near-free data — the cheapest mobile data on Earth pulls hundreds of millions of Indians online.",iso:["IND"]},
+{y:2016,t:"India's Jio shock",d:"Reliance Jio launches 4G with near-free data — the cheapest mobile data on Earth pulls hundreds of millions of Indians online.",iso:["IND"],city:"Mumbai",at:[72.88,19.08]},
 {y:2016,t:"Shutdowns condemned",d:"The UN declares intentional internet shutdowns a violation of human rights — governments keep flipping the switch anyway."},
 {y:2017,t:"Mobile majority",d:"For the first time, most web traffic comes from mobile devices."},
 {y:2018,t:"Half of humanity online",d:"The ITU announces that 50% of the world's population now uses the internet."},
@@ -73,8 +73,8 @@ window.EVENTS=[
 {y:2016,t:"Broadband declared essential",d:"Canada's regulator declares broadband internet a basic telecom service for every household.",iso:["CAN"]},
 {y:2009,t:"The National Broadband Network",d:"Australia announces an ambitious plan to run fibre to almost every home.",iso:["AUS"]},
 {y:2020,t:"NBN nears completion",d:"Australia's national fibre rollout reaches the vast majority of premises.",iso:["AUS"]},
-{y:2013,t:"Breaking the telecom monopoly",d:"Mexico's constitutional reform curbs Carlos Slim's dominance, opening the market to competition.",iso:["MEX"]},
-{y:2015,t:"México Conectado",d:"A national programme brings free public Wi-Fi to tens of thousands of sites, from clinics to plazas.",iso:["MEX"]},
+{y:2013,t:"Breaking the telecom monopoly",d:"Mexico's constitutional reform curbs Carlos Slim's dominance, opening the market to competition.",iso:["MEX"],city:"Mexico City",at:[-99.13,19.43]},
+{y:2015,t:"México Conectado",d:"A national programme brings free public Wi-Fi to tens of thousands of sites, from clinics to plazas.",iso:["MEX"],city:"Mexico City",at:[-99.13,19.43]},
 {y:2008,t:"Facebook takes off",d:"Indonesia becomes one of Facebook's largest markets almost overnight.",iso:["IDN"]},
 {y:2019,t:"The Palapa Ring",d:"A national fibre backbone finally links Indonesia's remote eastern islands to the network.",iso:["IDN"]},
 {y:2012,t:"YouTube blocked",d:"Pakistan blocks YouTube nationwide for nearly three years over a controversial video.",iso:["PAK"]},
@@ -199,5 +199,48 @@ window.EVENTS=[
 {y:2009,t:"The smartphone switch",d:"The iPhone's arrival flips Seoul from PCs to a mobile-first internet almost overnight.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
 {y:2011,t:"Gigabit for everyone",d:"Seoul begins rolling out gigabit home internet, the fastest on Earth.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
 {y:2018,t:"Esports capital of the world",d:"Seoul's arenas and streaming make Korea the global heart of competitive gaming.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
-{y:2019,t:"Korea launches 5G first",d:"Seoul switches on the world's first nationwide 5G network.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]}
+{y:2019,t:"Korea launches 5G first",d:"Seoul switches on the world's first nationwide 5G network.",iso:["KOR"],city:"Seoul",at:[126.98,37.57]},
+
+// ── Mexico: the counterweight to Korea. Both crossed 10% online within three
+// years of each other; Korea reached half in two more, Mexico took thirteen.
+{y:1990,t:"The phone company is sold",d:"Telmex passes into private hands. For the next two decades one company sets the price of getting online in Mexico.",iso:["MEX"],city:"Mexico City",at:[-99.13,19.43]},
+{y:1992,t:"The campuses link up",d:"MEXnet joins university networks in Monterrey, Guadalajara and Mexico City — the internet arrives as an academic privilege.",iso:["MEX"],city:"Monterrey",at:[-100.31,25.69]},
+{y:1995,t:"Dial-up goes on sale",d:"The first commercial providers begin selling internet access to Mexican homes and businesses.",iso:["MEX"],city:"Mexico City",at:[-99.13,19.43]},
+{y:2002,t:"Broadband, for those who can pay",d:"ADSL reaches Mexican homes at some of the highest prices in the OECD — the connected stay a minority for another decade.",iso:["MEX"],city:"Mexico City",at:[-99.13,19.43]},
+{y:2008,t:"The lost decade",d:"Six years after passing 10% online, Mexico is barely over a quarter. The climb Korea made in two years is taking thirteen.",iso:["MEX"],city:"Mexico City",at:[-99.13,19.43]},
+{y:2018,t:"A network built to be shared",d:"Red Compartida opens a wholesale 4G network that any operator can resell — an attempt to break the price floor.",iso:["MEX"],city:"Mexico City",at:[-99.13,19.43]},
+
+// ── Estonia: the state itself moved online, and the population followed.
+{y:1996,t:"The Tiger Leap",d:"Tiigrihüpe puts computers and internet connections into every Estonian school — a national programme aimed at children.",iso:["EST"],city:"Tallinn",at:[24.75,59.44]},
+{y:2000,t:"Tax returns go online",d:"Estonia moves tax filing onto the internet; within a few years almost the entire country files digitally.",iso:["EST"],city:"Tallinn",at:[24.75,59.44]},
+{y:2001,t:"X-Road",d:"A national data exchange layer lets every state register talk to the others — the plumbing behind the digital state.",iso:["EST"],city:"Tallinn",at:[24.75,59.44]},
+{y:2002,t:"An ID card that signs",d:"A chip-based national ID gives every citizen a legally binding digital signature.",iso:["EST"],city:"Tartu",at:[26.72,58.38]},
+{y:2005,t:"The first internet election",d:"Estonia lets citizens cast binding votes online in local elections — a world first.",iso:["EST"],city:"Tallinn",at:[24.75,59.44]},
+{y:2007,t:"The first cyberwar",d:"Weeks of denial-of-service attacks knock out Estonian banks, media and government sites — the first assault on a state's digital nervous system.",iso:["EST"],city:"Tallinn",at:[24.75,59.44]},
+{y:2014,t:"e-Residency",d:"Estonia begins issuing digital residency to foreigners, exporting the digital state to people who have never set foot there.",iso:["EST"],city:"Tallinn",at:[24.75,59.44]},
+
+// ── India: the world's software back office long before most Indians were
+// online — the sharpest example of an elite connected decades ahead.
+{y:1995,t:"India dials in",d:"VSNL opens public internet access on Independence Day — the country's first connection sold to anyone who wants it.",iso:["IND"],city:"Mumbai",at:[72.88,19.08]},
+{y:1998,t:"The monopoly ends",d:"Private ISPs are licensed and the price of access starts to fall.",iso:["IND"],city:"New Delhi",at:[77.21,28.61]},
+{y:2000,t:"The IT Act",d:"India gives electronic records and digital signatures legal force, a decade ahead of most of its neighbours.",iso:["IND"],city:"New Delhi",at:[77.21,28.61]},
+{y:2005,t:"The back office of the world",d:"Bengaluru's software industry runs services for companies on every continent — while barely 2% of Indians are online.",iso:["IND"],city:"Bengaluru",at:[77.59,12.97]},
+{y:2019,t:"The longest shutdown",d:"Jammu and Kashmir is cut off for months — the longest internet shutdown ever imposed by a democracy.",iso:["IND"],city:"New Delhi",at:[77.21,28.61]},
+{y:2022,t:"Second only to China",d:"India's online population passes half the country — hundreds of millions of first connections in six years.",iso:["IND"],city:"Mumbai",at:[72.88,19.08]},
+
+// ── Kenya: reached people through the handset rather than the wire.
+{y:2000,t:"Dial-up in Nairobi",d:"Kenya's first commercial ISPs sell access over the phone line, to a few thousand subscribers in the capital.",iso:["KEN"],city:"Nairobi",at:[36.82,-1.29]},
+{y:2010,t:"The iHub opens",d:"A Nairobi co-working space becomes the anchor of what the press starts calling the Silicon Savannah.",iso:["KEN"],city:"Nairobi",at:[36.82,-1.29]},
+{y:2013,t:"Konza breaks ground",d:"Kenya starts building a purpose-built technology city on open land south of Nairobi.",iso:["KEN"],city:"Nairobi",at:[36.82,-1.29]},
+{y:2016,t:"More phones than bank accounts",d:"More Kenyan adults now move money by handset than hold an account at a bank.",iso:["KEN"],city:"Nairobi",at:[36.82,-1.29]},
+{y:2020,t:"4G from balloons",d:"Google's Loon floats stratospheric balloons over Kenya to carry 4G into terrain no tower reaches.",iso:["KEN"],city:"Nairobi",at:[36.82,-1.29]},
+
+// ── Brazil: took to social networks earlier and harder than almost anywhere,
+// then wrote the rules for the network into law.
+{y:1995,t:"Brazil opens the net",d:"The government sets up the Comitê Gestor da Internet and commercial access begins.",iso:["BRA"],city:"Brasília",at:[-47.88,-15.79]},
+{y:2005,t:"The LAN house",d:"Paid-by-the-hour internet shops spread through Brazilian neighbourhoods, putting the first connection within walking distance.",iso:["BRA"],city:"São Paulo",at:[-46.63,-23.55]},
+{y:2012,t:"Facebook takes Brazil",d:"Facebook overtakes Orkut in its last great stronghold; Brazil migrates almost wholesale.",iso:["BRA"],city:"São Paulo",at:[-46.63,-23.55]},
+{y:2014,t:"Marco Civil da Internet",d:"Brazil enacts an internet bill of rights — net neutrality, privacy and free expression written into statute. Orkut is switched off the same year.",iso:["BRA"],city:"Brasília",at:[-47.88,-15.79]},
+{y:2016,t:"The WhatsApp blocks",d:"Courts order WhatsApp shut down nationwide more than once, cutting off a hundred million users at a stroke.",iso:["BRA"],city:"Rio de Janeiro",at:[-43.17,-22.91]},
+{y:2020,t:"Past four in five",d:"A year of lockdowns pushes Brazil past 80% online — a jump that had taken the previous decade to achieve.",iso:["BRA"],city:"São Paulo",at:[-46.63,-23.55]}
 ];

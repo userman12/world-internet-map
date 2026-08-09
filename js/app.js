@@ -852,6 +852,52 @@ function cmpSeries(iso){const a=[];
   for(let yv=START;yv<=END;yv++){const v=metValueAt(cmpMetric,iso,yv);if(v!=null)a.push({yr:yv,v});}
   return a;}
 function cmpUnit(){return cmpMetric==="mobile"?"":"%";}
+/* Compare mode is powerful and starts empty, which means it only works for
+   someone who already knows who they want to compare. These are openers:
+   sets that make a point on their own, shown while nothing is selected.
+   Note the map has no Taiwan (it is absent from the World Bank country list
+   the data is built from), so no preset can reference it. */
+const CMP_PRESETS=[
+  // the project's argument as two lines on one chart: both crossed 10% online
+  // within three years of each other, then took 2 years and 13 to reach half
+  {id:"poles",label:"Korea vs Mexico",set:["KOR","MEX"]},
+  {id:"tigers",label:"Asian tigers",set:["KOR","SGP","MYS","THA"]},
+  {id:"latam",label:"Latin America",set:["BRA","MEX","ARG","COL"]},
+  {id:"giants",label:"The big four",set:["CHN","IND","USA","BRA"]},
+  {id:"africa",label:"Sub-Saharan Africa",set:["ZAF","KEN","NGA","GHA"]}
+];
+// "your country vs its region" only exists when the time zone resolves to a
+// country that has regional neighbours to compare against — built at click
+// time so it follows whatever data is loaded.
+function regionalSet(){
+  const iso=guessIso();
+  if(!iso)return null;
+  const reg=REG[iso];
+  if(!reg)return null;
+  const pop=i=>{const s=MET.pop&&MET.pop[i];return s&&s.v?s.v[s.v.length-1]:0;};
+  const peers=Object.keys(DATA)
+    .filter(i=>i!==iso&&REG[i]===reg&&DATA[i].latest!=null)
+    .sort((a,b)=>pop(b)-pop(a)).slice(0,3);
+  return peers.length?{iso,set:[iso,...peers]}:null;
+}
+function applyCmpPreset(set){
+  cmpSet=set.filter(i=>DATA[i]).slice(0,4);
+  buildLabels();buildRank();redraw();paint(true);renderCompare();syncURL();
+}
+function renderCmpPresets(){
+  const box=d3.select("#cmppresets");
+  const show=appMode==="compare"&&cmpSet.length===0;
+  box.style("display",show?null:"none");
+  if(!show)return;
+  const rs=regionalSet();
+  const items=rs
+    ?[{id:"mine",label:(DATA[rs.iso].name)+" vs its region",set:rs.set},...CMP_PRESETS]
+    :CMP_PRESETS;
+  box.selectAll("button").data(items,d=>d.id).join("button")
+    .attr("class","cmppreset").attr("type","button")
+    .text(d=>d.label)
+    .on("click",(e,d)=>applyCmpPreset(d.set));
+}
 function toggleCmp(iso){
   const i=cmpSet.indexOf(iso);
   if(i>=0)cmpSet.splice(i,1);
@@ -880,6 +926,7 @@ function renderCompare(){
     .each(function(iso,i){d3.select(this).select(".cdot").style("background",CMP_COLORS[i]);
       d3.select(this).select("b").text(DATA[iso]?DATA[iso].name:iso);});
   d3.select("#cmphint").style("display",cmpSet.length<2?null:"none");
+  renderCmpPresets();
   // chart
   const svgC=d3.select("#cmpchart");svgC.selectAll("*").remove();
   if(!cmpSet.length){cmpX=null;d3.select("#cmpread").html("");return;}

@@ -483,6 +483,13 @@ h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:30px;line-height
 .cmphint{font-size:11.5px;color:var(--muted);margin:8px 0}
 .cmpchips:not(:empty)+.cmphint{display:none}
 .cmpchips:empty+.cmphint{margin-top:0}
+/* openers, shown only while nothing is selected: compare mode is useless
+   until you know who you want to compare, and an empty panel says nothing */
+.cmppresets{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.cmppreset{background:none;border:1px solid var(--line);color:var(--muted);
+  padding:5px 10px;border-radius:8px;font:inherit;font-size:11.5px;font-weight:500;
+  cursor:pointer;text-align:left;transition:.15s}
+.cmppreset:hover{color:var(--ink);border-color:var(--accent)}
 #cmpchart{display:block;width:300px;height:176px;margin-top:2px}
 .cmpread{font-size:11px;color:var(--muted);margin-top:9px;padding-top:8px;border-top:1px solid var(--line);
   font-variant-numeric:tabular-nums;line-height:1.6}
